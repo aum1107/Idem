@@ -95,13 +95,14 @@ Embeddings are **not** part of the raw observation. The embedding service produc
 
 ## Validation rules beyond JSON Schema
 
-1. `timestamp` and `ingested_at` (when present) must include a timezone offset (`Z` or `±HH:MM`). Validation must run with a **format checker** (`jsonschema` with the `format-nongpl` extra); format assertions are not checked by default.
+1. `timestamp` and `ingested_at` (when present) must include a timezone offset (`Z` or `±HH:MM`) and use the RFC 3339 `T`/`t` separator; other forms (for example a space separator or `+0000`) are rejected. Validation must run with a **format checker** (`jsonschema` with the `format-nongpl` extra); format assertions are not checked by default.
 2. `observation_id` is unique system-wide; duplicate ID → reject or dedupe (ingestion rule **TO CONFIRM**; anomaly evidence rule AN-05).
 3. `is_stub` is `true` if and only if `model_version` starts with `stub-` (enforced by the schema in both directions).
 4. If `quality.state == "insufficient"`, matching must not run; primary outcome is `insufficient_quality`.
 5. Any report built from records with `is_stub: true` is labelled **"not evidence"**.
 6. Unknown extra fields are rejected (`additionalProperties: false`) to keep provenance strict; extend the schema version to add fields.
 7. `provenance` is required.
+8. The in-code model (`src/idem/common/observation.py`) mirrors the schema strictly: it rejects explicit null on non-nullable fields, type coercions (for example `"0.5"` or `true` as a number, or `"false"` as a boolean) and non-RFC 3339 timestamps. It is deliberately stricter in two documented places: NaN/infinite numbers and an `observation_id` with a trailing newline are rejected by the model even though the Python JSON Schema checker accepts them (A-15).
 
 ## Change control
 

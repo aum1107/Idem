@@ -9,10 +9,12 @@ from __future__ import annotations
 
 import json
 import math
+import numbers
 from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 from pydantic import BaseModel, ConfigDict, ValidationError, field_validator
 
 CONFIG_MISSING = "config_missing"
@@ -44,11 +46,12 @@ class PolicyConfig(BaseModel):
     @field_validator("threshold", "margin", mode="before")
     @classmethod
     def _must_be_finite_number(cls, value: Any) -> float:
-        if isinstance(value, bool) or not isinstance(value, (int, float)):
+        if isinstance(value, (bool, np.bool_)) or not isinstance(value, numbers.Real):
             raise ValueError("must be a finite number")
-        if not math.isfinite(value):
+        number = float(value)
+        if not math.isfinite(number):
             raise ValueError("must be a finite number")
-        return float(value)
+        return number
 
     @field_validator("threshold")
     @classmethod

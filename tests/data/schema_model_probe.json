@@ -1,0 +1,2497 @@
+{
+  "_description": "Schema/model agreement probe records for schema 0.1.1 and ObservationRecord. Synthetic data only. expectation is accept (both accept), reject (both reject), or model_stricter (schema accepts and the model rejects; documented exception). NaN is encoded as the Python json NaN token for P-60 and is parsed by json.loads.",
+  "records": [
+    {
+      "id": "P-01",
+      "label": "valid base record",
+      "category": "valid",
+      "expectation": "accept",
+      "record": {
+        "schema_version": "0.1.1",
+        "observation_id": "obs-test-000001",
+        "source_id": "file-camera-01",
+        "source_type": "file",
+        "timestamp": "2026-12-15T10:00:00+00:00",
+        "ingested_at": "2026-12-15T10:00:01+00:00",
+        "source_clock_offset_s": 0,
+        "frame_ref": null,
+        "face_crop_ref": null,
+        "face_bbox": null,
+        "quality": {
+          "state": "usable",
+          "score": 0.9,
+          "face_size_px": [
+            64,
+            64
+          ],
+          "blur_score": null,
+          "occlusion_score": null,
+          "pose": null,
+          "issues": []
+        },
+        "model_version": "model-1.0.0",
+        "model_versions": {
+          "detector": "model-1.0.0",
+          "embedder": "model-1.0.0"
+        },
+        "location_context": null,
+        "provenance": {
+          "adapter": "test-adapter",
+          "is_stub": false,
+          "data_origin": "development"
+        }
+      }
+    },
+    {
+      "id": "P-02",
+      "label": "valid stub record",
+      "category": "valid",
+      "expectation": "accept",
+      "record": {
+        "schema_version": "0.1.1",
+        "observation_id": "obs-test-000001",
+        "source_id": "file-camera-01",
+        "source_type": "file",
+        "timestamp": "2026-12-15T10:00:00+00:00",
+        "ingested_at": "2026-12-15T10:00:01+00:00",
+        "source_clock_offset_s": 0,
+        "frame_ref": null,
+        "face_crop_ref": null,
+        "face_bbox": null,
+        "quality": {
+          "state": "usable",
+          "score": 0.9,
+          "face_size_px": [
+            64,
+            64
+          ],
+          "blur_score": null,
+          "occlusion_score": null,
+          "pose": null,
+          "issues": []
+        },
+        "model_version": "stub-0.0.0",
+        "model_versions": {
+          "detector": "model-1.0.0",
+          "embedder": "model-1.0.0"
+        },
+        "location_context": null,
+        "provenance": {
+          "adapter": "test-adapter",
+          "is_stub": true,
+          "data_origin": "development"
+        }
+      }
+    },
+    {
+      "id": "P-03",
+      "label": "valid minimal optional fields omitted",
+      "category": "valid",
+      "expectation": "accept",
+      "record": {
+        "schema_version": "0.1.1",
+        "observation_id": "obs-test-000001",
+        "source_id": "file-camera-01",
+        "source_type": "file",
+        "timestamp": "2026-12-15T10:00:00+00:00",
+        "quality": {
+          "state": "usable",
+          "score": 0.9,
+          "face_size_px": [
+            64,
+            64
+          ],
+          "blur_score": null,
+          "occlusion_score": null,
+          "pose": null,
+          "issues": []
+        },
+        "model_version": "model-1.0.0",
+        "provenance": {
+          "adapter": "test-adapter",
+          "is_stub": false,
+          "data_origin": "development"
+        }
+      }
+    },
+    {
+      "id": "P-04",
+      "label": "valid provenance defaults (is_stub only)",
+      "category": "valid",
+      "expectation": "accept",
+      "record": {
+        "schema_version": "0.1.1",
+        "observation_id": "obs-test-000001",
+        "source_id": "file-camera-01",
+        "source_type": "file",
+        "timestamp": "2026-12-15T10:00:00+00:00",
+        "ingested_at": "2026-12-15T10:00:01+00:00",
+        "source_clock_offset_s": 0,
+        "frame_ref": null,
+        "face_crop_ref": null,
+        "face_bbox": null,
+        "quality": {
+          "state": "usable",
+          "score": 0.9,
+          "face_size_px": [
+            64,
+            64
+          ],
+          "blur_score": null,
+          "occlusion_score": null,
+          "pose": null,
+          "issues": []
+        },
+        "model_version": "model-1.0.0",
+        "model_versions": {
+          "detector": "model-1.0.0",
+          "embedder": "model-1.0.0"
+        },
+        "location_context": null,
+        "provenance": {
+          "is_stub": false
+        }
+      }
+    },
+    {
+      "id": "P-05",
+      "label": "valid empty provenance object",
+      "category": "valid",
+      "expectation": "accept",
+      "record": {
+        "schema_version": "0.1.1",
+        "observation_id": "obs-test-000001",
+        "source_id": "file-camera-01",
+        "source_type": "file",
+        "timestamp": "2026-12-15T10:00:00+00:00",
+        "ingested_at": "2026-12-15T10:00:01+00:00",
+        "source_clock_offset_s": 0,
+        "frame_ref": null,
+        "face_crop_ref": null,
+        "face_bbox": null,
+        "quality": {
+          "state": "usable",
+          "score": 0.9,
+          "face_size_px": [
+            64,
+            64
+          ],
+          "blur_score": null,
+          "occlusion_score": null,
+          "pose": null,
+          "issues": []
+        },
+        "model_version": "model-1.0.0",
+        "model_versions": {
+          "detector": "model-1.0.0",
+          "embedder": "model-1.0.0"
+        },
+        "location_context": null,
+        "provenance": {}
+      }
+    },
+    {
+      "id": "P-06",
+      "label": "valid timestamp uppercase Z",
+      "category": "valid",
+      "expectation": "accept",
+      "record": {
+        "schema_version": "0.1.1",
+        "observation_id": "obs-test-000001",
+        "source_id": "file-camera-01",
+        "source_type": "file",
+        "timestamp": "2026-12-15T10:00:00Z",
+        "ingested_at": "2026-12-15T10:00:01+00:00",
+        "source_clock_offset_s": 0,
+        "frame_ref": null,
+        "face_crop_ref": null,
+        "face_bbox": null,
+        "quality": {
+          "state": "usable",
+          "score": 0.9,
+          "face_size_px": [
+            64,
+            64
+          ],
+          "blur_score": null,
+          "occlusion_score": null,
+          "pose": null,
+          "issues": []
+        },
+        "model_version": "model-1.0.0",
+        "model_versions": {
+          "detector": "model-1.0.0",
+          "embedder": "model-1.0.0"
+        },
+        "location_context": null,
+        "provenance": {
+          "adapter": "test-adapter",
+          "is_stub": false,
+          "data_origin": "development"
+        }
+      }
+    },
+    {
+      "id": "P-07",
+      "label": "valid timestamp lowercase t and z",
+      "category": "valid",
+      "expectation": "accept",
+      "record": {
+        "schema_version": "0.1.1",
+        "observation_id": "obs-test-000001",
+        "source_id": "file-camera-01",
+        "source_type": "file",
+        "timestamp": "2026-12-15t10:00:00z",
+        "ingested_at": "2026-12-15T10:00:01+00:00",
+        "source_clock_offset_s": 0,
+        "frame_ref": null,
+        "face_crop_ref": null,
+        "face_bbox": null,
+        "quality": {
+          "state": "usable",
+          "score": 0.9,
+          "face_size_px": [
+            64,
+            64
+          ],
+          "blur_score": null,
+          "occlusion_score": null,
+          "pose": null,
+          "issues": []
+        },
+        "model_version": "model-1.0.0",
+        "model_versions": {
+          "detector": "model-1.0.0",
+          "embedder": "model-1.0.0"
+        },
+        "location_context": null,
+        "provenance": {
+          "adapter": "test-adapter",
+          "is_stub": false,
+          "data_origin": "development"
+        }
+      }
+    },
+    {
+      "id": "P-08",
+      "label": "valid timestamp negative offset",
+      "category": "valid",
+      "expectation": "accept",
+      "record": {
+        "schema_version": "0.1.1",
+        "observation_id": "obs-test-000001",
+        "source_id": "file-camera-01",
+        "source_type": "file",
+        "timestamp": "2026-12-15T10:00:00-05:30",
+        "ingested_at": "2026-12-15T10:00:01+00:00",
+        "source_clock_offset_s": 0,
+        "frame_ref": null,
+        "face_crop_ref": null,
+        "face_bbox": null,
+        "quality": {
+          "state": "usable",
+          "score": 0.9,
+          "face_size_px": [
+            64,
+            64
+          ],
+          "blur_score": null,
+          "occlusion_score": null,
+          "pose": null,
+          "issues": []
+        },
+        "model_version": "model-1.0.0",
+        "model_versions": {
+          "detector": "model-1.0.0",
+          "embedder": "model-1.0.0"
+        },
+        "location_context": null,
+        "provenance": {
+          "adapter": "test-adapter",
+          "is_stub": false,
+          "data_origin": "development"
+        }
+      }
+    },
+    {
+      "id": "P-09",
+      "label": "valid timestamp fractional seconds",
+      "category": "valid",
+      "expectation": "accept",
+      "record": {
+        "schema_version": "0.1.1",
+        "observation_id": "obs-test-000001",
+        "source_id": "file-camera-01",
+        "source_type": "file",
+        "timestamp": "2026-12-15T10:00:00.123456+00:00",
+        "ingested_at": "2026-12-15T10:00:01+00:00",
+        "source_clock_offset_s": 0,
+        "frame_ref": null,
+        "face_crop_ref": null,
+        "face_bbox": null,
+        "quality": {
+          "state": "usable",
+          "score": 0.9,
+          "face_size_px": [
+            64,
+            64
+          ],
+          "blur_score": null,
+          "occlusion_score": null,
+          "pose": null,
+          "issues": []
+        },
+        "model_version": "model-1.0.0",
+        "model_versions": {
+          "detector": "model-1.0.0",
+          "embedder": "model-1.0.0"
+        },
+        "location_context": null,
+        "provenance": {
+          "adapter": "test-adapter",
+          "is_stub": false,
+          "data_origin": "development"
+        }
+      }
+    },
+    {
+      "id": "P-10",
+      "label": "valid integer JSON numbers for number fields",
+      "category": "valid",
+      "expectation": "accept",
+      "record": {
+        "schema_version": "0.1.1",
+        "observation_id": "obs-test-000001",
+        "source_id": "file-camera-01",
+        "source_type": "file",
+        "timestamp": "2026-12-15T10:00:00+00:00",
+        "ingested_at": "2026-12-15T10:00:01+00:00",
+        "source_clock_offset_s": 0,
+        "frame_ref": null,
+        "face_crop_ref": null,
+        "face_bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 10,
+          "height": 12
+        },
+        "quality": {
+          "state": "usable",
+          "score": 1,
+          "face_size_px": [
+            64,
+            64
+          ],
+          "blur_score": 0,
+          "occlusion_score": null,
+          "pose": {
+            "yaw_deg": 0,
+            "pitch_deg": -1,
+            "roll_deg": 2
+          },
+          "issues": []
+        },
+        "model_version": "model-1.0.0",
+        "model_versions": {
+          "detector": "model-1.0.0",
+          "embedder": "model-1.0.0"
+        },
+        "location_context": {
+          "latitude": 10,
+          "longitude": -20,
+          "heading_deg": 0
+        },
+        "provenance": {
+          "adapter": "test-adapter",
+          "is_stub": false,
+          "data_origin": "development"
+        }
+      }
+    },
+    {
+      "id": "P-11",
+      "label": "valid nullable fields explicitly null",
+      "category": "valid",
+      "expectation": "accept",
+      "record": {
+        "schema_version": "0.1.1",
+        "observation_id": "obs-test-000001",
+        "source_id": "file-camera-01",
+        "source_type": "file",
+        "timestamp": "2026-12-15T10:00:00+00:00",
+        "ingested_at": "2026-12-15T10:00:01+00:00",
+        "source_clock_offset_s": 0,
+        "frame_ref": null,
+        "face_crop_ref": null,
+        "face_bbox": null,
+        "quality": {
+          "state": "usable",
+          "score": 0.9,
+          "face_size_px": null,
+          "blur_score": null,
+          "occlusion_score": null,
+          "pose": null,
+          "issues": []
+        },
+        "model_version": "model-1.0.0",
+        "model_versions": {
+          "detector": "model-1.0.0",
+          "embedder": "model-1.0.0"
+        },
+        "location_context": null,
+        "provenance": {
+          "adapter": "test-adapter",
+          "is_stub": false,
+          "data_origin": "development"
+        }
+      }
+    },
+    {
+      "id": "P-12",
+      "label": "valid pose and location values",
+      "category": "valid",
+      "expectation": "accept",
+      "record": {
+        "schema_version": "0.1.1",
+        "observation_id": "obs-test-000001",
+        "source_id": "file-camera-01",
+        "source_type": "file",
+        "timestamp": "2026-12-15T10:00:00+00:00",
+        "ingested_at": "2026-12-15T10:00:01+00:00",
+        "source_clock_offset_s": 0,
+        "frame_ref": null,
+        "face_crop_ref": null,
+        "face_bbox": null,
+        "quality": {
+          "state": "usable",
+          "score": 0.9,
+          "face_size_px": [
+            64,
+            64
+          ],
+          "blur_score": null,
+          "occlusion_score": null,
+          "pose": {
+            "yaw_deg": 0,
+            "pitch_deg": -1.5,
+            "roll_deg": 2
+          },
+          "issues": []
+        },
+        "model_version": "model-1.0.0",
+        "model_versions": {
+          "detector": "model-1.0.0",
+          "embedder": "model-1.0.0"
+        },
+        "location_context": {
+          "zone": "zone-a",
+          "latitude": -90,
+          "longitude": 180,
+          "heading_deg": 359.9
+        },
+        "provenance": {
+          "adapter": "test-adapter",
+          "is_stub": false,
+          "data_origin": "development"
+        }
+      }
+    },
+    {
+      "id": "P-13",
+      "label": "valid stub version with provenance is_stub true and no adapter",
+      "category": "valid",
+      "expectation": "accept",
+      "record": {
+        "schema_version": "0.1.1",
+        "observation_id": "obs-test-000001",
+        "source_id": "file-camera-01",
+        "source_type": "file",
+        "timestamp": "2026-12-15T10:00:00+00:00",
+        "ingested_at": "2026-12-15T10:00:01+00:00",
+        "source_clock_offset_s": 0,
+        "frame_ref": null,
+        "face_crop_ref": null,
+        "face_bbox": null,
+        "quality": {
+          "state": "usable",
+          "score": 0.9,
+          "face_size_px": [
+            64,
+            64
+          ],
+          "blur_score": null,
+          "occlusion_score": null,
+          "pose": null,
+          "issues": []
+        },
+        "model_version": "stub-1.0.0",
+        "model_versions": {
+          "detector": "model-1.0.0",
+          "embedder": "model-1.0.0"
+        },
+        "location_context": null,
+        "provenance": {
+          "is_stub": true
+        }
+      }
+    },
+    {
+      "id": "P-14",
+      "label": "valid quality issues omitted",
+      "category": "valid",
+      "expectation": "accept",
+      "record": {
+        "schema_version": "0.1.1",
+        "observation_id": "obs-test-000001",
+        "source_id": "file-camera-01",
+        "source_type": "file",
+        "timestamp": "2026-12-15T10:00:00+00:00",
+        "ingested_at": "2026-12-15T10:00:01+00:00",
+        "source_clock_offset_s": 0,
+        "frame_ref": null,
+        "face_crop_ref": null,
+        "face_bbox": null,
+        "quality": {
+          "state": "usable",
+          "score": 0.9,
+          "face_size_px": [
+            64,
+            64
+          ],
+          "blur_score": null,
+          "occlusion_score": null,
+          "pose": null
+        },
+        "model_version": "model-1.0.0",
+        "model_versions": {
+          "detector": "model-1.0.0",
+          "embedder": "model-1.0.0"
+        },
+        "location_context": null,
+        "provenance": {
+          "adapter": "test-adapter",
+          "is_stub": false,
+          "data_origin": "development"
+        }
+      }
+    },
+    {
+      "id": "P-15",
+      "label": "valid issued issues list",
+      "category": "valid",
+      "expectation": "accept",
+      "record": {
+        "schema_version": "0.1.1",
+        "observation_id": "obs-test-000001",
+        "source_id": "file-camera-01",
+        "source_type": "file",
+        "timestamp": "2026-12-15T10:00:00+00:00",
+        "ingested_at": "2026-12-15T10:00:01+00:00",
+        "source_clock_offset_s": 0,
+        "frame_ref": null,
+        "face_crop_ref": null,
+        "face_bbox": null,
+        "quality": {
+          "state": "usable",
+          "score": 0.9,
+          "face_size_px": [
+            64,
+            64
+          ],
+          "blur_score": null,
+          "occlusion_score": null,
+          "pose": null,
+          "issues": [
+            "too_small",
+            "blurry"
+          ]
+        },
+        "model_version": "model-1.0.0",
+        "model_versions": {
+          "detector": "model-1.0.0",
+          "embedder": "model-1.0.0"
+        },
+        "location_context": null,
+        "provenance": {
+          "adapter": "test-adapter",
+          "is_stub": false,
+          "data_origin": "development"
+        }
+      }
+    },
+    {
+      "id": "P-16",
+      "label": "explicit null: ingested_at null",
+      "category": "explicit_null",
+      "expectation": "reject",
+      "record": {
+        "schema_version": "0.1.1",
+        "observation_id": "obs-test-000001",
+        "source_id": "file-camera-01",
+        "source_type": "file",
+        "timestamp": "2026-12-15T10:00:00+00:00",
+        "ingested_at": null,
+        "source_clock_offset_s": 0,
+        "frame_ref": null,
+        "face_crop_ref": null,
+        "face_bbox": null,
+        "quality": {
+          "state": "usable",
+          "score": 0.9,
+          "face_size_px": [
+            64,
+            64
+          ],
+          "blur_score": null,
+          "occlusion_score": null,
+          "pose": null,
+          "issues": []
+        },
+        "model_version": "model-1.0.0",
+        "model_versions": {
+          "detector": "model-1.0.0",
+          "embedder": "model-1.0.0"
+        },
+        "location_context": null,
+        "provenance": {
+          "adapter": "test-adapter",
+          "is_stub": false,
+          "data_origin": "development"
+        }
+      }
+    },
+    {
+      "id": "P-17",
+      "label": "explicit null: model_versions null",
+      "category": "explicit_null",
+      "expectation": "reject",
+      "record": {
+        "schema_version": "0.1.1",
+        "observation_id": "obs-test-000001",
+        "source_id": "file-camera-01",
+        "source_type": "file",
+        "timestamp": "2026-12-15T10:00:00+00:00",
+        "ingested_at": "2026-12-15T10:00:01+00:00",
+        "source_clock_offset_s": 0,
+        "frame_ref": null,
+        "face_crop_ref": null,
+        "face_bbox": null,
+        "quality": {
+          "state": "usable",
+          "score": 0.9,
+          "face_size_px": [
+            64,
+            64
+          ],
+          "blur_score": null,
+          "occlusion_score": null,
+          "pose": null,
+          "issues": []
+        },
+        "model_version": "model-1.0.0",
+        "model_versions": null,
+        "location_context": null,
+        "provenance": {
+          "adapter": "test-adapter",
+          "is_stub": false,
+          "data_origin": "development"
+        }
+      }
+    },
+    {
+      "id": "P-18",
+      "label": "explicit null: source_clock_offset_s null",
+      "category": "explicit_null",
+      "expectation": "reject",
+      "record": {
+        "schema_version": "0.1.1",
+        "observation_id": "obs-test-000001",
+        "source_id": "file-camera-01",
+        "source_type": "file",
+        "timestamp": "2026-12-15T10:00:00+00:00",
+        "ingested_at": "2026-12-15T10:00:01+00:00",
+        "source_clock_offset_s": null,
+        "frame_ref": null,
+        "face_crop_ref": null,
+        "face_bbox": null,
+        "quality": {
+          "state": "usable",
+          "score": 0.9,
+          "face_size_px": [
+            64,
+            64
+          ],
+          "blur_score": null,
+          "occlusion_score": null,
+          "pose": null,
+          "issues": []
+        },
+        "model_version": "model-1.0.0",
+        "model_versions": {
+          "detector": "model-1.0.0",
+          "embedder": "model-1.0.0"
+        },
+        "location_context": null,
+        "provenance": {
+          "adapter": "test-adapter",
+          "is_stub": false,
+          "data_origin": "development"
+        }
+      }
+    },
+    {
+      "id": "P-19",
+      "label": "explicit null: provenance.adapter null",
+      "category": "explicit_null",
+      "expectation": "reject",
+      "record": {
+        "schema_version": "0.1.1",
+        "observation_id": "obs-test-000001",
+        "source_id": "file-camera-01",
+        "source_type": "file",
+        "timestamp": "2026-12-15T10:00:00+00:00",
+        "ingested_at": "2026-12-15T10:00:01+00:00",
+        "source_clock_offset_s": 0,
+        "frame_ref": null,
+        "face_crop_ref": null,
+        "face_bbox": null,
+        "quality": {
+          "state": "usable",
+          "score": 0.9,
+          "face_size_px": [
+            64,
+            64
+          ],
+          "blur_score": null,
+          "occlusion_score": null,
+          "pose": null,
+          "issues": []
+        },
+        "model_version": "model-1.0.0",
+        "model_versions": {
+          "detector": "model-1.0.0",
+          "embedder": "model-1.0.0"
+        },
+        "location_context": null,
+        "provenance": {
+          "adapter": null,
+          "is_stub": false,
+          "data_origin": "development"
+        }
+      }
+    },
+    {
+      "id": "P-20",
+      "label": "explicit null: location_context.zone null",
+      "category": "explicit_null",
+      "expectation": "reject",
+      "record": {
+        "schema_version": "0.1.1",
+        "observation_id": "obs-test-000001",
+        "source_id": "file-camera-01",
+        "source_type": "file",
+        "timestamp": "2026-12-15T10:00:00+00:00",
+        "ingested_at": "2026-12-15T10:00:01+00:00",
+        "source_clock_offset_s": 0,
+        "frame_ref": null,
+        "face_crop_ref": null,
+        "face_bbox": null,
+        "quality": {
+          "state": "usable",
+          "score": 0.9,
+          "face_size_px": [
+            64,
+            64
+          ],
+          "blur_score": null,
+          "occlusion_score": null,
+          "pose": null,
+          "issues": []
+        },
+        "model_version": "model-1.0.0",
+        "model_versions": {
+          "detector": "model-1.0.0",
+          "embedder": "model-1.0.0"
+        },
+        "location_context": {
+          "zone": null
+        },
+        "provenance": {
+          "adapter": "test-adapter",
+          "is_stub": false,
+          "data_origin": "development"
+        }
+      }
+    },
+    {
+      "id": "P-21",
+      "label": "explicit null: location_context.latitude null",
+      "category": "explicit_null",
+      "expectation": "reject",
+      "record": {
+        "schema_version": "0.1.1",
+        "observation_id": "obs-test-000001",
+        "source_id": "file-camera-01",
+        "source_type": "file",
+        "timestamp": "2026-12-15T10:00:00+00:00",
+        "ingested_at": "2026-12-15T10:00:01+00:00",
+        "source_clock_offset_s": 0,
+        "frame_ref": null,
+        "face_crop_ref": null,
+        "face_bbox": null,
+        "quality": {
+          "state": "usable",
+          "score": 0.9,
+          "face_size_px": [
+            64,
+            64
+          ],
+          "blur_score": null,
+          "occlusion_score": null,
+          "pose": null,
+          "issues": []
+        },
+        "model_version": "model-1.0.0",
+        "model_versions": {
+          "detector": "model-1.0.0",
+          "embedder": "model-1.0.0"
+        },
+        "location_context": {
+          "latitude": null
+        },
+        "provenance": {
+          "adapter": "test-adapter",
+          "is_stub": false,
+          "data_origin": "development"
+        }
+      }
+    },
+    {
+      "id": "P-22",
+      "label": "explicit null: quality.pose.yaw_deg null",
+      "category": "explicit_null",
+      "expectation": "reject",
+      "record": {
+        "schema_version": "0.1.1",
+        "observation_id": "obs-test-000001",
+        "source_id": "file-camera-01",
+        "source_type": "file",
+        "timestamp": "2026-12-15T10:00:00+00:00",
+        "ingested_at": "2026-12-15T10:00:01+00:00",
+        "source_clock_offset_s": 0,
+        "frame_ref": null,
+        "face_crop_ref": null,
+        "face_bbox": null,
+        "quality": {
+          "state": "usable",
+          "score": 0.9,
+          "face_size_px": [
+            64,
+            64
+          ],
+          "blur_score": null,
+          "occlusion_score": null,
+          "pose": {
+            "yaw_deg": null
+          },
+          "issues": []
+        },
+        "model_version": "model-1.0.0",
+        "model_versions": {
+          "detector": "model-1.0.0",
+          "embedder": "model-1.0.0"
+        },
+        "location_context": null,
+        "provenance": {
+          "adapter": "test-adapter",
+          "is_stub": false,
+          "data_origin": "development"
+        }
+      }
+    },
+    {
+      "id": "P-23",
+      "label": "explicit null: quality.pose.pitch_deg null",
+      "category": "explicit_null",
+      "expectation": "reject",
+      "record": {
+        "schema_version": "0.1.1",
+        "observation_id": "obs-test-000001",
+        "source_id": "file-camera-01",
+        "source_type": "file",
+        "timestamp": "2026-12-15T10:00:00+00:00",
+        "ingested_at": "2026-12-15T10:00:01+00:00",
+        "source_clock_offset_s": 0,
+        "frame_ref": null,
+        "face_crop_ref": null,
+        "face_bbox": null,
+        "quality": {
+          "state": "usable",
+          "score": 0.9,
+          "face_size_px": [
+            64,
+            64
+          ],
+          "blur_score": null,
+          "occlusion_score": null,
+          "pose": {
+            "pitch_deg": null
+          },
+          "issues": []
+        },
+        "model_version": "model-1.0.0",
+        "model_versions": {
+          "detector": "model-1.0.0",
+          "embedder": "model-1.0.0"
+        },
+        "location_context": null,
+        "provenance": {
+          "adapter": "test-adapter",
+          "is_stub": false,
+          "data_origin": "development"
+        }
+      }
+    },
+    {
+      "id": "P-24",
+      "label": "explicit null: quality.pose.roll_deg null",
+      "category": "explicit_null",
+      "expectation": "reject",
+      "record": {
+        "schema_version": "0.1.1",
+        "observation_id": "obs-test-000001",
+        "source_id": "file-camera-01",
+        "source_type": "file",
+        "timestamp": "2026-12-15T10:00:00+00:00",
+        "ingested_at": "2026-12-15T10:00:01+00:00",
+        "source_clock_offset_s": 0,
+        "frame_ref": null,
+        "face_crop_ref": null,
+        "face_bbox": null,
+        "quality": {
+          "state": "usable",
+          "score": 0.9,
+          "face_size_px": [
+            64,
+            64
+          ],
+          "blur_score": null,
+          "occlusion_score": null,
+          "pose": {
+            "roll_deg": null
+          },
+          "issues": []
+        },
+        "model_version": "model-1.0.0",
+        "model_versions": {
+          "detector": "model-1.0.0",
+          "embedder": "model-1.0.0"
+        },
+        "location_context": null,
+        "provenance": {
+          "adapter": "test-adapter",
+          "is_stub": false,
+          "data_origin": "development"
+        }
+      }
+    },
+    {
+      "id": "P-25",
+      "label": "explicit null: location_context.longitude null",
+      "category": "explicit_null",
+      "expectation": "reject",
+      "record": {
+        "schema_version": "0.1.1",
+        "observation_id": "obs-test-000001",
+        "source_id": "file-camera-01",
+        "source_type": "file",
+        "timestamp": "2026-12-15T10:00:00+00:00",
+        "ingested_at": "2026-12-15T10:00:01+00:00",
+        "source_clock_offset_s": 0,
+        "frame_ref": null,
+        "face_crop_ref": null,
+        "face_bbox": null,
+        "quality": {
+          "state": "usable",
+          "score": 0.9,
+          "face_size_px": [
+            64,
+            64
+          ],
+          "blur_score": null,
+          "occlusion_score": null,
+          "pose": null,
+          "issues": []
+        },
+        "model_version": "model-1.0.0",
+        "model_versions": {
+          "detector": "model-1.0.0",
+          "embedder": "model-1.0.0"
+        },
+        "location_context": {
+          "longitude": null
+        },
+        "provenance": {
+          "adapter": "test-adapter",
+          "is_stub": false,
+          "data_origin": "development"
+        }
+      }
+    },
+    {
+      "id": "P-26",
+      "label": "explicit null: location_context.approximate_position null",
+      "category": "explicit_null",
+      "expectation": "reject",
+      "record": {
+        "schema_version": "0.1.1",
+        "observation_id": "obs-test-000001",
+        "source_id": "file-camera-01",
+        "source_type": "file",
+        "timestamp": "2026-12-15T10:00:00+00:00",
+        "ingested_at": "2026-12-15T10:00:01+00:00",
+        "source_clock_offset_s": 0,
+        "frame_ref": null,
+        "face_crop_ref": null,
+        "face_bbox": null,
+        "quality": {
+          "state": "usable",
+          "score": 0.9,
+          "face_size_px": [
+            64,
+            64
+          ],
+          "blur_score": null,
+          "occlusion_score": null,
+          "pose": null,
+          "issues": []
+        },
+        "model_version": "model-1.0.0",
+        "model_versions": {
+          "detector": "model-1.0.0",
+          "embedder": "model-1.0.0"
+        },
+        "location_context": {
+          "approximate_position": null
+        },
+        "provenance": {
+          "adapter": "test-adapter",
+          "is_stub": false,
+          "data_origin": "development"
+        }
+      }
+    },
+    {
+      "id": "P-27",
+      "label": "explicit null: location_context.heading_deg null",
+      "category": "explicit_null",
+      "expectation": "reject",
+      "record": {
+        "schema_version": "0.1.1",
+        "observation_id": "obs-test-000001",
+        "source_id": "file-camera-01",
+        "source_type": "file",
+        "timestamp": "2026-12-15T10:00:00+00:00",
+        "ingested_at": "2026-12-15T10:00:01+00:00",
+        "source_clock_offset_s": 0,
+        "frame_ref": null,
+        "face_crop_ref": null,
+        "face_bbox": null,
+        "quality": {
+          "state": "usable",
+          "score": 0.9,
+          "face_size_px": [
+            64,
+            64
+          ],
+          "blur_score": null,
+          "occlusion_score": null,
+          "pose": null,
+          "issues": []
+        },
+        "model_version": "model-1.0.0",
+        "model_versions": {
+          "detector": "model-1.0.0",
+          "embedder": "model-1.0.0"
+        },
+        "location_context": {
+          "heading_deg": null
+        },
+        "provenance": {
+          "adapter": "test-adapter",
+          "is_stub": false,
+          "data_origin": "development"
+        }
+      }
+    },
+    {
+      "id": "P-28",
+      "label": "explicit null: provenance.is_stub null",
+      "category": "explicit_null",
+      "expectation": "reject",
+      "record": {
+        "schema_version": "0.1.1",
+        "observation_id": "obs-test-000001",
+        "source_id": "file-camera-01",
+        "source_type": "file",
+        "timestamp": "2026-12-15T10:00:00+00:00",
+        "ingested_at": "2026-12-15T10:00:01+00:00",
+        "source_clock_offset_s": 0,
+        "frame_ref": null,
+        "face_crop_ref": null,
+        "face_bbox": null,
+        "quality": {
+          "state": "usable",
+          "score": 0.9,
+          "face_size_px": [
+            64,
+            64
+          ],
+          "blur_score": null,
+          "occlusion_score": null,
+          "pose": null,
+          "issues": []
+        },
+        "model_version": "model-1.0.0",
+        "model_versions": {
+          "detector": "model-1.0.0",
+          "embedder": "model-1.0.0"
+        },
+        "location_context": null,
+        "provenance": {
+          "adapter": "test-adapter",
+          "is_stub": null,
+          "data_origin": "development"
+        }
+      }
+    },
+    {
+      "id": "P-29",
+      "label": "explicit null: provenance.data_origin null",
+      "category": "explicit_null",
+      "expectation": "reject",
+      "record": {
+        "schema_version": "0.1.1",
+        "observation_id": "obs-test-000001",
+        "source_id": "file-camera-01",
+        "source_type": "file",
+        "timestamp": "2026-12-15T10:00:00+00:00",
+        "ingested_at": "2026-12-15T10:00:01+00:00",
+        "source_clock_offset_s": 0,
+        "frame_ref": null,
+        "face_crop_ref": null,
+        "face_bbox": null,
+        "quality": {
+          "state": "usable",
+          "score": 0.9,
+          "face_size_px": [
+            64,
+            64
+          ],
+          "blur_score": null,
+          "occlusion_score": null,
+          "pose": null,
+          "issues": []
+        },
+        "model_version": "model-1.0.0",
+        "model_versions": {
+          "detector": "model-1.0.0",
+          "embedder": "model-1.0.0"
+        },
+        "location_context": null,
+        "provenance": {
+          "adapter": "test-adapter",
+          "is_stub": false,
+          "data_origin": null
+        }
+      }
+    },
+    {
+      "id": "P-30",
+      "label": "explicit null: quality.issues null",
+      "category": "explicit_null",
+      "expectation": "reject",
+      "record": {
+        "schema_version": "0.1.1",
+        "observation_id": "obs-test-000001",
+        "source_id": "file-camera-01",
+        "source_type": "file",
+        "timestamp": "2026-12-15T10:00:00+00:00",
+        "ingested_at": "2026-12-15T10:00:01+00:00",
+        "source_clock_offset_s": 0,
+        "frame_ref": null,
+        "face_crop_ref": null,
+        "face_bbox": null,
+        "quality": {
+          "state": "usable",
+          "score": 0.9,
+          "face_size_px": [
+            64,
+            64
+          ],
+          "blur_score": null,
+          "occlusion_score": null,
+          "pose": null,
+          "issues": null
+        },
+        "model_version": "model-1.0.0",
+        "model_versions": {
+          "detector": "model-1.0.0",
+          "embedder": "model-1.0.0"
+        },
+        "location_context": null,
+        "provenance": {
+          "adapter": "test-adapter",
+          "is_stub": false,
+          "data_origin": "development"
+        }
+      }
+    },
+    {
+      "id": "P-31",
+      "label": "coercion: quality.score \"0.5\"",
+      "category": "coercion",
+      "expectation": "reject",
+      "record": {
+        "schema_version": "0.1.1",
+        "observation_id": "obs-test-000001",
+        "source_id": "file-camera-01",
+        "source_type": "file",
+        "timestamp": "2026-12-15T10:00:00+00:00",
+        "ingested_at": "2026-12-15T10:00:01+00:00",
+        "source_clock_offset_s": 0,
+        "frame_ref": null,
+        "face_crop_ref": null,
+        "face_bbox": null,
+        "quality": {
+          "state": "usable",
+          "score": "0.5",
+          "face_size_px": [
+            64,
+            64
+          ],
+          "blur_score": null,
+          "occlusion_score": null,
+          "pose": null,
+          "issues": []
+        },
+        "model_version": "model-1.0.0",
+        "model_versions": {
+          "detector": "model-1.0.0",
+          "embedder": "model-1.0.0"
+        },
+        "location_context": null,
+        "provenance": {
+          "adapter": "test-adapter",
+          "is_stub": false,
+          "data_origin": "development"
+        }
+      }
+    },
+    {
+      "id": "P-32",
+      "label": "coercion: quality.score true",
+      "category": "coercion",
+      "expectation": "reject",
+      "record": {
+        "schema_version": "0.1.1",
+        "observation_id": "obs-test-000001",
+        "source_id": "file-camera-01",
+        "source_type": "file",
+        "timestamp": "2026-12-15T10:00:00+00:00",
+        "ingested_at": "2026-12-15T10:00:01+00:00",
+        "source_clock_offset_s": 0,
+        "frame_ref": null,
+        "face_crop_ref": null,
+        "face_bbox": null,
+        "quality": {
+          "state": "usable",
+          "score": true,
+          "face_size_px": [
+            64,
+            64
+          ],
+          "blur_score": null,
+          "occlusion_score": null,
+          "pose": null,
+          "issues": []
+        },
+        "model_version": "model-1.0.0",
+        "model_versions": {
+          "detector": "model-1.0.0",
+          "embedder": "model-1.0.0"
+        },
+        "location_context": null,
+        "provenance": {
+          "adapter": "test-adapter",
+          "is_stub": false,
+          "data_origin": "development"
+        }
+      }
+    },
+    {
+      "id": "P-33",
+      "label": "coercion: quality.score false",
+      "category": "coercion",
+      "expectation": "reject",
+      "record": {
+        "schema_version": "0.1.1",
+        "observation_id": "obs-test-000001",
+        "source_id": "file-camera-01",
+        "source_type": "file",
+        "timestamp": "2026-12-15T10:00:00+00:00",
+        "ingested_at": "2026-12-15T10:00:01+00:00",
+        "source_clock_offset_s": 0,
+        "frame_ref": null,
+        "face_crop_ref": null,
+        "face_bbox": null,
+        "quality": {
+          "state": "usable",
+          "score": false,
+          "face_size_px": [
+            64,
+            64
+          ],
+          "blur_score": null,
+          "occlusion_score": null,
+          "pose": null,
+          "issues": []
+        },
+        "model_version": "model-1.0.0",
+        "model_versions": {
+          "detector": "model-1.0.0",
+          "embedder": "model-1.0.0"
+        },
+        "location_context": null,
+        "provenance": {
+          "adapter": "test-adapter",
+          "is_stub": false,
+          "data_origin": "development"
+        }
+      }
+    },
+    {
+      "id": "P-34",
+      "label": "coercion: source_clock_offset_s \"1.5\"",
+      "category": "coercion",
+      "expectation": "reject",
+      "record": {
+        "schema_version": "0.1.1",
+        "observation_id": "obs-test-000001",
+        "source_id": "file-camera-01",
+        "source_type": "file",
+        "timestamp": "2026-12-15T10:00:00+00:00",
+        "ingested_at": "2026-12-15T10:00:01+00:00",
+        "source_clock_offset_s": "1.5",
+        "frame_ref": null,
+        "face_crop_ref": null,
+        "face_bbox": null,
+        "quality": {
+          "state": "usable",
+          "score": 0.9,
+          "face_size_px": [
+            64,
+            64
+          ],
+          "blur_score": null,
+          "occlusion_score": null,
+          "pose": null,
+          "issues": []
+        },
+        "model_version": "model-1.0.0",
+        "model_versions": {
+          "detector": "model-1.0.0",
+          "embedder": "model-1.0.0"
+        },
+        "location_context": null,
+        "provenance": {
+          "adapter": "test-adapter",
+          "is_stub": false,
+          "data_origin": "development"
+        }
+      }
+    },
+    {
+      "id": "P-35",
+      "label": "coercion: source_clock_offset_s true",
+      "category": "coercion",
+      "expectation": "reject",
+      "record": {
+        "schema_version": "0.1.1",
+        "observation_id": "obs-test-000001",
+        "source_id": "file-camera-01",
+        "source_type": "file",
+        "timestamp": "2026-12-15T10:00:00+00:00",
+        "ingested_at": "2026-12-15T10:00:01+00:00",
+        "source_clock_offset_s": true,
+        "frame_ref": null,
+        "face_crop_ref": null,
+        "face_bbox": null,
+        "quality": {
+          "state": "usable",
+          "score": 0.9,
+          "face_size_px": [
+            64,
+            64
+          ],
+          "blur_score": null,
+          "occlusion_score": null,
+          "pose": null,
+          "issues": []
+        },
+        "model_version": "model-1.0.0",
+        "model_versions": {
+          "detector": "model-1.0.0",
+          "embedder": "model-1.0.0"
+        },
+        "location_context": null,
+        "provenance": {
+          "adapter": "test-adapter",
+          "is_stub": false,
+          "data_origin": "development"
+        }
+      }
+    },
+    {
+      "id": "P-36",
+      "label": "coercion: provenance.is_stub \"false\"",
+      "category": "coercion",
+      "expectation": "reject",
+      "record": {
+        "schema_version": "0.1.1",
+        "observation_id": "obs-test-000001",
+        "source_id": "file-camera-01",
+        "source_type": "file",
+        "timestamp": "2026-12-15T10:00:00+00:00",
+        "ingested_at": "2026-12-15T10:00:01+00:00",
+        "source_clock_offset_s": 0,
+        "frame_ref": null,
+        "face_crop_ref": null,
+        "face_bbox": null,
+        "quality": {
+          "state": "usable",
+          "score": 0.9,
+          "face_size_px": [
+            64,
+            64
+          ],
+          "blur_score": null,
+          "occlusion_score": null,
+          "pose": null,
+          "issues": []
+        },
+        "model_version": "model-1.0.0",
+        "model_versions": {
+          "detector": "model-1.0.0",
+          "embedder": "model-1.0.0"
+        },
+        "location_context": null,
+        "provenance": {
+          "adapter": "test-adapter",
+          "is_stub": "false",
+          "data_origin": "development"
+        }
+      }
+    },
+    {
+      "id": "P-37",
+      "label": "coercion: provenance.is_stub 0",
+      "category": "coercion",
+      "expectation": "reject",
+      "record": {
+        "schema_version": "0.1.1",
+        "observation_id": "obs-test-000001",
+        "source_id": "file-camera-01",
+        "source_type": "file",
+        "timestamp": "2026-12-15T10:00:00+00:00",
+        "ingested_at": "2026-12-15T10:00:01+00:00",
+        "source_clock_offset_s": 0,
+        "frame_ref": null,
+        "face_crop_ref": null,
+        "face_bbox": null,
+        "quality": {
+          "state": "usable",
+          "score": 0.9,
+          "face_size_px": [
+            64,
+            64
+          ],
+          "blur_score": null,
+          "occlusion_score": null,
+          "pose": null,
+          "issues": []
+        },
+        "model_version": "model-1.0.0",
+        "model_versions": {
+          "detector": "model-1.0.0",
+          "embedder": "model-1.0.0"
+        },
+        "location_context": null,
+        "provenance": {
+          "adapter": "test-adapter",
+          "is_stub": 0,
+          "data_origin": "development"
+        }
+      }
+    },
+    {
+      "id": "P-38",
+      "label": "coercion: provenance.is_stub 1",
+      "category": "coercion",
+      "expectation": "reject",
+      "record": {
+        "schema_version": "0.1.1",
+        "observation_id": "obs-test-000001",
+        "source_id": "file-camera-01",
+        "source_type": "file",
+        "timestamp": "2026-12-15T10:00:00+00:00",
+        "ingested_at": "2026-12-15T10:00:01+00:00",
+        "source_clock_offset_s": 0,
+        "frame_ref": null,
+        "face_crop_ref": null,
+        "face_bbox": null,
+        "quality": {
+          "state": "usable",
+          "score": 0.9,
+          "face_size_px": [
+            64,
+            64
+          ],
+          "blur_score": null,
+          "occlusion_score": null,
+          "pose": null,
+          "issues": []
+        },
+        "model_version": "model-1.0.0",
+        "model_versions": {
+          "detector": "model-1.0.0",
+          "embedder": "model-1.0.0"
+        },
+        "location_context": null,
+        "provenance": {
+          "adapter": "test-adapter",
+          "is_stub": 1,
+          "data_origin": "development"
+        }
+      }
+    },
+    {
+      "id": "P-39",
+      "label": "coercion: face_bbox.x \"3\"",
+      "category": "coercion",
+      "expectation": "reject",
+      "record": {
+        "schema_version": "0.1.1",
+        "observation_id": "obs-test-000001",
+        "source_id": "file-camera-01",
+        "source_type": "file",
+        "timestamp": "2026-12-15T10:00:00+00:00",
+        "ingested_at": "2026-12-15T10:00:01+00:00",
+        "source_clock_offset_s": 0,
+        "frame_ref": null,
+        "face_crop_ref": null,
+        "face_bbox": {
+          "x": "3",
+          "y": 0,
+          "width": 10,
+          "height": 12
+        },
+        "quality": {
+          "state": "usable",
+          "score": 0.9,
+          "face_size_px": [
+            64,
+            64
+          ],
+          "blur_score": null,
+          "occlusion_score": null,
+          "pose": null,
+          "issues": []
+        },
+        "model_version": "model-1.0.0",
+        "model_versions": {
+          "detector": "model-1.0.0",
+          "embedder": "model-1.0.0"
+        },
+        "location_context": null,
+        "provenance": {
+          "adapter": "test-adapter",
+          "is_stub": false,
+          "data_origin": "development"
+        }
+      }
+    },
+    {
+      "id": "P-40",
+      "label": "coercion: face_bbox.width \"10\"",
+      "category": "coercion",
+      "expectation": "reject",
+      "record": {
+        "schema_version": "0.1.1",
+        "observation_id": "obs-test-000001",
+        "source_id": "file-camera-01",
+        "source_type": "file",
+        "timestamp": "2026-12-15T10:00:00+00:00",
+        "ingested_at": "2026-12-15T10:00:01+00:00",
+        "source_clock_offset_s": 0,
+        "frame_ref": null,
+        "face_crop_ref": null,
+        "face_bbox": {
+          "x": 0,
+          "y": 0,
+          "width": "10",
+          "height": 12
+        },
+        "quality": {
+          "state": "usable",
+          "score": 0.9,
+          "face_size_px": [
+            64,
+            64
+          ],
+          "blur_score": null,
+          "occlusion_score": null,
+          "pose": null,
+          "issues": []
+        },
+        "model_version": "model-1.0.0",
+        "model_versions": {
+          "detector": "model-1.0.0",
+          "embedder": "model-1.0.0"
+        },
+        "location_context": null,
+        "provenance": {
+          "adapter": "test-adapter",
+          "is_stub": false,
+          "data_origin": "development"
+        }
+      }
+    },
+    {
+      "id": "P-41",
+      "label": "coercion: quality.blur_score \"0.1\"",
+      "category": "coercion",
+      "expectation": "reject",
+      "record": {
+        "schema_version": "0.1.1",
+        "observation_id": "obs-test-000001",
+        "source_id": "file-camera-01",
+        "source_type": "file",
+        "timestamp": "2026-12-15T10:00:00+00:00",
+        "ingested_at": "2026-12-15T10:00:01+00:00",
+        "source_clock_offset_s": 0,
+        "frame_ref": null,
+        "face_crop_ref": null,
+        "face_bbox": null,
+        "quality": {
+          "state": "usable",
+          "score": 0.9,
+          "face_size_px": [
+            64,
+            64
+          ],
+          "blur_score": "0.1",
+          "occlusion_score": null,
+          "pose": null,
+          "issues": []
+        },
+        "model_version": "model-1.0.0",
+        "model_versions": {
+          "detector": "model-1.0.0",
+          "embedder": "model-1.0.0"
+        },
+        "location_context": null,
+        "provenance": {
+          "adapter": "test-adapter",
+          "is_stub": false,
+          "data_origin": "development"
+        }
+      }
+    },
+    {
+      "id": "P-42",
+      "label": "coercion: quality.face_size_px [\"64\", 64]",
+      "category": "coercion",
+      "expectation": "reject",
+      "record": {
+        "schema_version": "0.1.1",
+        "observation_id": "obs-test-000001",
+        "source_id": "file-camera-01",
+        "source_type": "file",
+        "timestamp": "2026-12-15T10:00:00+00:00",
+        "ingested_at": "2026-12-15T10:00:01+00:00",
+        "source_clock_offset_s": 0,
+        "frame_ref": null,
+        "face_crop_ref": null,
+        "face_bbox": null,
+        "quality": {
+          "state": "usable",
+          "score": 0.9,
+          "face_size_px": [
+            "64",
+            64
+          ],
+          "blur_score": null,
+          "occlusion_score": null,
+          "pose": null,
+          "issues": []
+        },
+        "model_version": "model-1.0.0",
+        "model_versions": {
+          "detector": "model-1.0.0",
+          "embedder": "model-1.0.0"
+        },
+        "location_context": null,
+        "provenance": {
+          "adapter": "test-adapter",
+          "is_stub": false,
+          "data_origin": "development"
+        }
+      }
+    },
+    {
+      "id": "P-43",
+      "label": "coercion: quality.pose.yaw_deg \"1\"",
+      "category": "coercion",
+      "expectation": "reject",
+      "record": {
+        "schema_version": "0.1.1",
+        "observation_id": "obs-test-000001",
+        "source_id": "file-camera-01",
+        "source_type": "file",
+        "timestamp": "2026-12-15T10:00:00+00:00",
+        "ingested_at": "2026-12-15T10:00:01+00:00",
+        "source_clock_offset_s": 0,
+        "frame_ref": null,
+        "face_crop_ref": null,
+        "face_bbox": null,
+        "quality": {
+          "state": "usable",
+          "score": 0.9,
+          "face_size_px": [
+            64,
+            64
+          ],
+          "blur_score": null,
+          "occlusion_score": null,
+          "pose": {
+            "yaw_deg": "1"
+          },
+          "issues": []
+        },
+        "model_version": "model-1.0.0",
+        "model_versions": {
+          "detector": "model-1.0.0",
+          "embedder": "model-1.0.0"
+        },
+        "location_context": null,
+        "provenance": {
+          "adapter": "test-adapter",
+          "is_stub": false,
+          "data_origin": "development"
+        }
+      }
+    },
+    {
+      "id": "P-44",
+      "label": "coercion: location_context.latitude \"10\"",
+      "category": "coercion",
+      "expectation": "reject",
+      "record": {
+        "schema_version": "0.1.1",
+        "observation_id": "obs-test-000001",
+        "source_id": "file-camera-01",
+        "source_type": "file",
+        "timestamp": "2026-12-15T10:00:00+00:00",
+        "ingested_at": "2026-12-15T10:00:01+00:00",
+        "source_clock_offset_s": 0,
+        "frame_ref": null,
+        "face_crop_ref": null,
+        "face_bbox": null,
+        "quality": {
+          "state": "usable",
+          "score": 0.9,
+          "face_size_px": [
+            64,
+            64
+          ],
+          "blur_score": null,
+          "occlusion_score": null,
+          "pose": null,
+          "issues": []
+        },
+        "model_version": "model-1.0.0",
+        "model_versions": {
+          "detector": "model-1.0.0",
+          "embedder": "model-1.0.0"
+        },
+        "location_context": {
+          "latitude": "10"
+        },
+        "provenance": {
+          "adapter": "test-adapter",
+          "is_stub": false,
+          "data_origin": "development"
+        }
+      }
+    },
+    {
+      "id": "P-45",
+      "label": "coercion: location_context.heading_deg \"10\"",
+      "category": "coercion",
+      "expectation": "reject",
+      "record": {
+        "schema_version": "0.1.1",
+        "observation_id": "obs-test-000001",
+        "source_id": "file-camera-01",
+        "source_type": "file",
+        "timestamp": "2026-12-15T10:00:00+00:00",
+        "ingested_at": "2026-12-15T10:00:01+00:00",
+        "source_clock_offset_s": 0,
+        "frame_ref": null,
+        "face_crop_ref": null,
+        "face_bbox": null,
+        "quality": {
+          "state": "usable",
+          "score": 0.9,
+          "face_size_px": [
+            64,
+            64
+          ],
+          "blur_score": null,
+          "occlusion_score": null,
+          "pose": null,
+          "issues": []
+        },
+        "model_version": "model-1.0.0",
+        "model_versions": {
+          "detector": "model-1.0.0",
+          "embedder": "model-1.0.0"
+        },
+        "location_context": {
+          "heading_deg": "10"
+        },
+        "provenance": {
+          "adapter": "test-adapter",
+          "is_stub": false,
+          "data_origin": "development"
+        }
+      }
+    },
+    {
+      "id": "P-46",
+      "label": "timestamp: timestamp offset without colon \"2026-12-15T10:00:00+0000\"",
+      "category": "timestamp",
+      "expectation": "reject",
+      "record": {
+        "schema_version": "0.1.1",
+        "observation_id": "obs-test-000001",
+        "source_id": "file-camera-01",
+        "source_type": "file",
+        "timestamp": "2026-12-15T10:00:00+0000",
+        "ingested_at": "2026-12-15T10:00:01+00:00",
+        "source_clock_offset_s": 0,
+        "frame_ref": null,
+        "face_crop_ref": null,
+        "face_bbox": null,
+        "quality": {
+          "state": "usable",
+          "score": 0.9,
+          "face_size_px": [
+            64,
+            64
+          ],
+          "blur_score": null,
+          "occlusion_score": null,
+          "pose": null,
+          "issues": []
+        },
+        "model_version": "model-1.0.0",
+        "model_versions": {
+          "detector": "model-1.0.0",
+          "embedder": "model-1.0.0"
+        },
+        "location_context": null,
+        "provenance": {
+          "adapter": "test-adapter",
+          "is_stub": false,
+          "data_origin": "development"
+        }
+      }
+    },
+    {
+      "id": "P-47",
+      "label": "timestamp: timestamp space separator \"2026-12-15 10:00:00+00:00\"",
+      "category": "timestamp",
+      "expectation": "reject",
+      "record": {
+        "schema_version": "0.1.1",
+        "observation_id": "obs-test-000001",
+        "source_id": "file-camera-01",
+        "source_type": "file",
+        "timestamp": "2026-12-15 10:00:00+00:00",
+        "ingested_at": "2026-12-15T10:00:01+00:00",
+        "source_clock_offset_s": 0,
+        "frame_ref": null,
+        "face_crop_ref": null,
+        "face_bbox": null,
+        "quality": {
+          "state": "usable",
+          "score": 0.9,
+          "face_size_px": [
+            64,
+            64
+          ],
+          "blur_score": null,
+          "occlusion_score": null,
+          "pose": null,
+          "issues": []
+        },
+        "model_version": "model-1.0.0",
+        "model_versions": {
+          "detector": "model-1.0.0",
+          "embedder": "model-1.0.0"
+        },
+        "location_context": null,
+        "provenance": {
+          "adapter": "test-adapter",
+          "is_stub": false,
+          "data_origin": "development"
+        }
+      }
+    },
+    {
+      "id": "P-48",
+      "label": "timestamp: timestamp naive \"2026-12-15T10:00:00\"",
+      "category": "timestamp",
+      "expectation": "reject",
+      "record": {
+        "schema_version": "0.1.1",
+        "observation_id": "obs-test-000001",
+        "source_id": "file-camera-01",
+        "source_type": "file",
+        "timestamp": "2026-12-15T10:00:00",
+        "ingested_at": "2026-12-15T10:00:01+00:00",
+        "source_clock_offset_s": 0,
+        "frame_ref": null,
+        "face_crop_ref": null,
+        "face_bbox": null,
+        "quality": {
+          "state": "usable",
+          "score": 0.9,
+          "face_size_px": [
+            64,
+            64
+          ],
+          "blur_score": null,
+          "occlusion_score": null,
+          "pose": null,
+          "issues": []
+        },
+        "model_version": "model-1.0.0",
+        "model_versions": {
+          "detector": "model-1.0.0",
+          "embedder": "model-1.0.0"
+        },
+        "location_context": null,
+        "provenance": {
+          "adapter": "test-adapter",
+          "is_stub": false,
+          "data_origin": "development"
+        }
+      }
+    },
+    {
+      "id": "P-49",
+      "label": "timestamp: timestamp offset without minutes \"2026-12-15T10:00:00+00\"",
+      "category": "timestamp",
+      "expectation": "reject",
+      "record": {
+        "schema_version": "0.1.1",
+        "observation_id": "obs-test-000001",
+        "source_id": "file-camera-01",
+        "source_type": "file",
+        "timestamp": "2026-12-15T10:00:00+00",
+        "ingested_at": "2026-12-15T10:00:01+00:00",
+        "source_clock_offset_s": 0,
+        "frame_ref": null,
+        "face_crop_ref": null,
+        "face_bbox": null,
+        "quality": {
+          "state": "usable",
+          "score": 0.9,
+          "face_size_px": [
+            64,
+            64
+          ],
+          "blur_score": null,
+          "occlusion_score": null,
+          "pose": null,
+          "issues": []
+        },
+        "model_version": "model-1.0.0",
+        "model_versions": {
+          "detector": "model-1.0.0",
+          "embedder": "model-1.0.0"
+        },
+        "location_context": null,
+        "provenance": {
+          "adapter": "test-adapter",
+          "is_stub": false,
+          "data_origin": "development"
+        }
+      }
+    },
+    {
+      "id": "P-50",
+      "label": "timestamp: timestamp date only \"2026-12-15\"",
+      "category": "timestamp",
+      "expectation": "reject",
+      "record": {
+        "schema_version": "0.1.1",
+        "observation_id": "obs-test-000001",
+        "source_id": "file-camera-01",
+        "source_type": "file",
+        "timestamp": "2026-12-15",
+        "ingested_at": "2026-12-15T10:00:01+00:00",
+        "source_clock_offset_s": 0,
+        "frame_ref": null,
+        "face_crop_ref": null,
+        "face_bbox": null,
+        "quality": {
+          "state": "usable",
+          "score": 0.9,
+          "face_size_px": [
+            64,
+            64
+          ],
+          "blur_score": null,
+          "occlusion_score": null,
+          "pose": null,
+          "issues": []
+        },
+        "model_version": "model-1.0.0",
+        "model_versions": {
+          "detector": "model-1.0.0",
+          "embedder": "model-1.0.0"
+        },
+        "location_context": null,
+        "provenance": {
+          "adapter": "test-adapter",
+          "is_stub": false,
+          "data_origin": "development"
+        }
+      }
+    },
+    {
+      "id": "P-51",
+      "label": "timestamp: timestamp impossible date \"2026-02-30T10:00:00+00:00\"",
+      "category": "timestamp",
+      "expectation": "reject",
+      "record": {
+        "schema_version": "0.1.1",
+        "observation_id": "obs-test-000001",
+        "source_id": "file-camera-01",
+        "source_type": "file",
+        "timestamp": "2026-02-30T10:00:00+00:00",
+        "ingested_at": "2026-12-15T10:00:01+00:00",
+        "source_clock_offset_s": 0,
+        "frame_ref": null,
+        "face_crop_ref": null,
+        "face_bbox": null,
+        "quality": {
+          "state": "usable",
+          "score": 0.9,
+          "face_size_px": [
+            64,
+            64
+          ],
+          "blur_score": null,
+          "occlusion_score": null,
+          "pose": null,
+          "issues": []
+        },
+        "model_version": "model-1.0.0",
+        "model_versions": {
+          "detector": "model-1.0.0",
+          "embedder": "model-1.0.0"
+        },
+        "location_context": null,
+        "provenance": {
+          "adapter": "test-adapter",
+          "is_stub": false,
+          "data_origin": "development"
+        }
+      }
+    },
+    {
+      "id": "P-52",
+      "label": "timestamp: timestamp hour 25 \"2026-12-15T25:00:00+00:00\"",
+      "category": "timestamp",
+      "expectation": "reject",
+      "record": {
+        "schema_version": "0.1.1",
+        "observation_id": "obs-test-000001",
+        "source_id": "file-camera-01",
+        "source_type": "file",
+        "timestamp": "2026-12-15T25:00:00+00:00",
+        "ingested_at": "2026-12-15T10:00:01+00:00",
+        "source_clock_offset_s": 0,
+        "frame_ref": null,
+        "face_crop_ref": null,
+        "face_bbox": null,
+        "quality": {
+          "state": "usable",
+          "score": 0.9,
+          "face_size_px": [
+            64,
+            64
+          ],
+          "blur_score": null,
+          "occlusion_score": null,
+          "pose": null,
+          "issues": []
+        },
+        "model_version": "model-1.0.0",
+        "model_versions": {
+          "detector": "model-1.0.0",
+          "embedder": "model-1.0.0"
+        },
+        "location_context": null,
+        "provenance": {
+          "adapter": "test-adapter",
+          "is_stub": false,
+          "data_origin": "development"
+        }
+      }
+    },
+    {
+      "id": "P-53",
+      "label": "timestamp: timestamp not a string",
+      "category": "timestamp",
+      "expectation": "reject",
+      "record": {
+        "schema_version": "0.1.1",
+        "observation_id": "obs-test-000001",
+        "source_id": "file-camera-01",
+        "source_type": "file",
+        "timestamp": "not-a-date",
+        "ingested_at": "2026-12-15T10:00:01+00:00",
+        "source_clock_offset_s": 0,
+        "frame_ref": null,
+        "face_crop_ref": null,
+        "face_bbox": null,
+        "quality": {
+          "state": "usable",
+          "score": 0.9,
+          "face_size_px": [
+            64,
+            64
+          ],
+          "blur_score": null,
+          "occlusion_score": null,
+          "pose": null,
+          "issues": []
+        },
+        "model_version": "model-1.0.0",
+        "model_versions": {
+          "detector": "model-1.0.0",
+          "embedder": "model-1.0.0"
+        },
+        "location_context": null,
+        "provenance": {
+          "adapter": "test-adapter",
+          "is_stub": false,
+          "data_origin": "development"
+        }
+      }
+    },
+    {
+      "id": "P-54",
+      "label": "timestamp: timestamp numeric",
+      "category": "timestamp",
+      "expectation": "reject",
+      "record": {
+        "schema_version": "0.1.1",
+        "observation_id": "obs-test-000001",
+        "source_id": "file-camera-01",
+        "source_type": "file",
+        "timestamp": 1700000000,
+        "ingested_at": "2026-12-15T10:00:01+00:00",
+        "source_clock_offset_s": 0,
+        "frame_ref": null,
+        "face_crop_ref": null,
+        "face_bbox": null,
+        "quality": {
+          "state": "usable",
+          "score": 0.9,
+          "face_size_px": [
+            64,
+            64
+          ],
+          "blur_score": null,
+          "occlusion_score": null,
+          "pose": null,
+          "issues": []
+        },
+        "model_version": "model-1.0.0",
+        "model_versions": {
+          "detector": "model-1.0.0",
+          "embedder": "model-1.0.0"
+        },
+        "location_context": null,
+        "provenance": {
+          "adapter": "test-adapter",
+          "is_stub": false,
+          "data_origin": "development"
+        }
+      }
+    },
+    {
+      "id": "P-55",
+      "label": "timestamp: timestamp fractional offset without colon \"2026-12-15T10:00:00.123+0000\"",
+      "category": "timestamp",
+      "expectation": "reject",
+      "record": {
+        "schema_version": "0.1.1",
+        "observation_id": "obs-test-000001",
+        "source_id": "file-camera-01",
+        "source_type": "file",
+        "timestamp": "2026-12-15T10:00:00.123+0000",
+        "ingested_at": "2026-12-15T10:00:01+00:00",
+        "source_clock_offset_s": 0,
+        "frame_ref": null,
+        "face_crop_ref": null,
+        "face_bbox": null,
+        "quality": {
+          "state": "usable",
+          "score": 0.9,
+          "face_size_px": [
+            64,
+            64
+          ],
+          "blur_score": null,
+          "occlusion_score": null,
+          "pose": null,
+          "issues": []
+        },
+        "model_version": "model-1.0.0",
+        "model_versions": {
+          "detector": "model-1.0.0",
+          "embedder": "model-1.0.0"
+        },
+        "location_context": null,
+        "provenance": {
+          "adapter": "test-adapter",
+          "is_stub": false,
+          "data_origin": "development"
+        }
+      }
+    },
+    {
+      "id": "P-56",
+      "label": "timestamp: ingested_at space separator",
+      "category": "timestamp",
+      "expectation": "reject",
+      "record": {
+        "schema_version": "0.1.1",
+        "observation_id": "obs-test-000001",
+        "source_id": "file-camera-01",
+        "source_type": "file",
+        "timestamp": "2026-12-15T10:00:00+00:00",
+        "ingested_at": "2026-12-15 10:00:01+00:00",
+        "source_clock_offset_s": 0,
+        "frame_ref": null,
+        "face_crop_ref": null,
+        "face_bbox": null,
+        "quality": {
+          "state": "usable",
+          "score": 0.9,
+          "face_size_px": [
+            64,
+            64
+          ],
+          "blur_score": null,
+          "occlusion_score": null,
+          "pose": null,
+          "issues": []
+        },
+        "model_version": "model-1.0.0",
+        "model_versions": {
+          "detector": "model-1.0.0",
+          "embedder": "model-1.0.0"
+        },
+        "location_context": null,
+        "provenance": {
+          "adapter": "test-adapter",
+          "is_stub": false,
+          "data_origin": "development"
+        }
+      }
+    },
+    {
+      "id": "P-57",
+      "label": "timestamp: ingested_at offset without colon",
+      "category": "timestamp",
+      "expectation": "reject",
+      "record": {
+        "schema_version": "0.1.1",
+        "observation_id": "obs-test-000001",
+        "source_id": "file-camera-01",
+        "source_type": "file",
+        "timestamp": "2026-12-15T10:00:00+00:00",
+        "ingested_at": "2026-12-15T10:00:01+0000",
+        "source_clock_offset_s": 0,
+        "frame_ref": null,
+        "face_crop_ref": null,
+        "face_bbox": null,
+        "quality": {
+          "state": "usable",
+          "score": 0.9,
+          "face_size_px": [
+            64,
+            64
+          ],
+          "blur_score": null,
+          "occlusion_score": null,
+          "pose": null,
+          "issues": []
+        },
+        "model_version": "model-1.0.0",
+        "model_versions": {
+          "detector": "model-1.0.0",
+          "embedder": "model-1.0.0"
+        },
+        "location_context": null,
+        "provenance": {
+          "adapter": "test-adapter",
+          "is_stub": false,
+          "data_origin": "development"
+        }
+      }
+    },
+    {
+      "id": "P-58",
+      "label": "timestamp: ingested_at naive",
+      "category": "timestamp",
+      "expectation": "reject",
+      "record": {
+        "schema_version": "0.1.1",
+        "observation_id": "obs-test-000001",
+        "source_id": "file-camera-01",
+        "source_type": "file",
+        "timestamp": "2026-12-15T10:00:00+00:00",
+        "ingested_at": "2026-12-15T10:00:01",
+        "source_clock_offset_s": 0,
+        "frame_ref": null,
+        "face_crop_ref": null,
+        "face_bbox": null,
+        "quality": {
+          "state": "usable",
+          "score": 0.9,
+          "face_size_px": [
+            64,
+            64
+          ],
+          "blur_score": null,
+          "occlusion_score": null,
+          "pose": null,
+          "issues": []
+        },
+        "model_version": "model-1.0.0",
+        "model_versions": {
+          "detector": "model-1.0.0",
+          "embedder": "model-1.0.0"
+        },
+        "location_context": null,
+        "provenance": {
+          "adapter": "test-adapter",
+          "is_stub": false,
+          "data_origin": "development"
+        }
+      }
+    },
+    {
+      "id": "P-59",
+      "label": "documented exception: schema accepts observation_id with trailing newline; model rejects",
+      "category": "documented_exception",
+      "expectation": "model_stricter",
+      "record": {
+        "schema_version": "0.1.1",
+        "observation_id": "obs-test-000001\n",
+        "source_id": "file-camera-01",
+        "source_type": "file",
+        "timestamp": "2026-12-15T10:00:00+00:00",
+        "ingested_at": "2026-12-15T10:00:01+00:00",
+        "source_clock_offset_s": 0,
+        "frame_ref": null,
+        "face_crop_ref": null,
+        "face_bbox": null,
+        "quality": {
+          "state": "usable",
+          "score": 0.9,
+          "face_size_px": [
+            64,
+            64
+          ],
+          "blur_score": null,
+          "occlusion_score": null,
+          "pose": null,
+          "issues": []
+        },
+        "model_version": "model-1.0.0",
+        "model_versions": {
+          "detector": "model-1.0.0",
+          "embedder": "model-1.0.0"
+        },
+        "location_context": null,
+        "provenance": {
+          "adapter": "test-adapter",
+          "is_stub": false,
+          "data_origin": "development"
+        }
+      }
+    },
+    {
+      "id": "P-60",
+      "label": "documented exception: schema accepts NaN number; model rejects",
+      "category": "documented_exception",
+      "expectation": "model_stricter",
+      "record": {
+        "schema_version": "0.1.1",
+        "observation_id": "obs-test-000001",
+        "source_id": "file-camera-01",
+        "source_type": "file",
+        "timestamp": "2026-12-15T10:00:00+00:00",
+        "ingested_at": "2026-12-15T10:00:01+00:00",
+        "source_clock_offset_s": 0,
+        "frame_ref": null,
+        "face_crop_ref": null,
+        "face_bbox": null,
+        "quality": {
+          "state": "usable",
+          "score": NaN,
+          "face_size_px": [
+            64,
+            64
+          ],
+          "blur_score": null,
+          "occlusion_score": null,
+          "pose": null,
+          "issues": []
+        },
+        "model_version": "model-1.0.0",
+        "model_versions": {
+          "detector": "model-1.0.0",
+          "embedder": "model-1.0.0"
+        },
+        "location_context": null,
+        "provenance": {
+          "adapter": "test-adapter",
+          "is_stub": false,
+          "data_origin": "development"
+        }
+      }
+    }
+  ]
+}

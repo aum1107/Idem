@@ -18,6 +18,8 @@ ROOT = Path(__file__).resolve().parents[1]
 SCHEMA_PATH = ROOT / "schemas" / "observation.schema.json"
 SCHEMA = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
 VALIDATOR = Draft202012Validator(SCHEMA, format_checker=FormatChecker())
+PROBE_PATH = ROOT / "tests" / "data" / "schema_model_probe.json"
+PROBE_RECORDS: list[dict[str, Any]] = json.loads(PROBE_PATH.read_text(encoding="utf-8"))["records"]
 
 
 def valid_record() -> dict[str, Any]:
@@ -243,3 +245,33 @@ def test_model_does_not_mutate_input() -> None:
     original = copy.deepcopy(record)
     ObservationRecord.model_validate(record)
     assert record == original
+
+
+@pytest.mark.parametrize("entry", PROBE_RECORDS, ids=[entry["id"] for entry in PROBE_RECORDS])
+def test_schema_model_probe(entry: dict[str, Any]) -> None:
+    record = entry["record"]
+    schema_valid = schema_accepts(record)
+    model_valid = model_accepts(record)
+    if entry["expectation"] == "model_stricter":
+        assert schema_valid is True, entry["label"]
+        assert model_valid is False, entry["label"]
+    else:
+        assert schema_valid == model_valid, (
+            f"{entry['id']} {entry['label']}: schema_valid={schema_valid} model_valid={model_valid}"
+        )
+        assert schema_valid is (entry["expectation"] == "accept"), entry["label"]
+
+
+def test_schema_model_probe_coverage() -> None:
+    assert len(PROBE_RECORDS) >= 40
+    assert all(entry["label"] for entry in PROBE_RECORDS)
+    categories = {entry["category"] for entry in PROBE_RECORDS}
+    assert {
+        "valid",
+        "explicit_null",
+        "coercion",
+        "timestamp",
+        "documented_exception",
+    } <= categories
+    exceptions = [entry for entry in PROBE_RECORDS if entry["expectation"] == "model_stricter"]
+    assert len(exceptions) == 2

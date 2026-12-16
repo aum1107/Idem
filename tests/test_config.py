@@ -7,6 +7,7 @@ import math
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 import pytest
 from pydantic import ValidationError
 
@@ -153,3 +154,37 @@ def test_json_is_accepted(tmp_path: Path) -> None:
 def test_config_error_rejects_unknown_reason_code() -> None:
     with pytest.raises(ValueError):
         ConfigError("nope", "bad")
+
+
+def test_config_accepts_int_float_numpy_floats() -> None:
+    configs = []
+    for threshold, margin in (
+        (1, 1),
+        (1.0, 1.0),
+        (np.float32(1.0), np.float32(1.0)),
+        (np.float64(1.0), np.float64(1.0)),
+    ):
+        data = valid_dict()
+        data["threshold"] = threshold
+        data["margin"] = margin
+        configs.append(load_policy_config(data))
+    assert all(config == configs[0] for config in configs)
+    assert configs[0].threshold == 1.0
+    assert configs[0].margin == 1.0
+
+    data = valid_dict()
+    data["threshold"] = np.float32(0.5)
+    data["margin"] = np.float64(0.25)
+    config = load_policy_config(data)
+    assert config.threshold == 0.5
+    assert config.margin == 0.25
+
+
+@pytest.mark.parametrize("bad", [np.bool_(True), np.bool_(False)])
+@pytest.mark.parametrize("field", ["threshold", "margin"])
+def test_numpy_bool_config_rejected(field: str, bad: Any) -> None:
+    data = valid_dict()
+    data[field] = bad
+    with pytest.raises(ConfigError) as exc_info:
+        load_policy_config(data)
+    assert exc_info.value.reason_code == CONFIG_INVALID

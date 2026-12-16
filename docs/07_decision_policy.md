@@ -20,7 +20,7 @@ The blueprint's decision model lists match, no-match, uncertain, anomaly. We mod
 | Input | Source | Notes |
 |---|---|---|
 | `quality.state` | Observation | `insufficient` stops matching; `low_quality` may still match if policy allows, but is flagged |
-| Ranked candidates `[(identity_id, similarity)]` | Matcher | Similarity only; **not a probability**. Every score must be finite and in `[-1, 1]` |
+| Ranked candidates `[(identity_id, similarity)]` | Matcher | Similarity only; **not a probability**. Every score must be finite and in `[-1, 1]`. The matcher must return **one score per identity** (aggregate templates upstream); duplicate `identity_id` values raise `ValueError` in `decide()` |
 | `threshold` | Calibration config | Calibrated on representative validation data. No default value is claimed |
 | `margin` | Calibration config | Minimum gap between best and second-best candidate |
 | `min_candidates` / gallery size | Config | Edge case: gallery has 0 or 1 candidate |
@@ -39,11 +39,11 @@ The evidence-conflict rule (R-5) is evaluated **before** the match rule (R-7). I
 | R-3 | Any candidate similarity is not finite or is outside `[-1, 1]` (NaN, ±inf, out of range) | `uncertain` (fail closed) | `invalid_score` |
 | R-4 | Best similarity < `threshold − EPS` | `no_match` | `below_threshold` |
 | R-5 | The observation's own evidence conflicts (e.g., detector disagreement on the same face, contradictory metadata in the record) | `uncertain` | `evidence_conflict` |
-| R-6 | Best similarity ≥ `threshold − EPS` AND (no second candidate OR `s1 − s2 < margin − EPS`) | `uncertain` | `close_candidates` (or `single_candidate_insufficient_margin` when the gallery has one candidate — **TO CONFIRM** whether a lone candidate needs a margin at all; default: still require margin, so a lone candidate is `uncertain`) |
-| R-7 | Best similarity ≥ `threshold − EPS` AND `s1 − s2 ≥ margin − EPS` | `match` | `clears_threshold_and_margin` |
-| R-8 | `quality.state == "low_quality"` and R-1..R-7 would give `match` | Option A: keep `match` with `quality_warning` flag; Option B: downgrade to `uncertain`. **ASSUMPTION (A-07):** default to Option A with explicit flag; switchable by config | `low_quality_match` |
+| R-6 | Best similarity ≥ `threshold − EPS` AND (no second candidate OR `s1 − s2 ≤ EPS` OR `s1 − s2 < margin − EPS`) | `uncertain` | `close_candidates` (or `single_candidate_insufficient_margin` when the gallery has one candidate — **TO CONFIRM** whether a lone candidate needs a margin at all; default: still require margin, so a lone candidate is `uncertain`). An exact tie (`|s1 − s2| ≤ EPS`) never matches, even when `margin` is 0 (D-13) |
+| R-7 | Best similarity ≥ `threshold − EPS` AND `s1 − s2 > EPS` AND `s1 − s2 ≥ margin − EPS` | `match` | `clears_threshold_and_margin` |
+| R-8 | `quality.state == "low_quality"` and R-1..R-7 would give `match` | Option A only in Phase 3: keep `match` with `quality_warning` flag. Option B (downgrade to `uncertain`) and the config switch are deferred (**TO CONFIRM**, G-10; **ASSUMPTION A-07**) | `low_quality_match` |
 
-**Never:** pick a winner just because one score is marginally higher (R-6). Never output a match without both threshold and margin. Never let a cross-observation signal change the primary outcome (D-09).
+**Never:** pick a winner just because one score is marginally higher (R-6), and never match on an exact tie (`|s1 − s2| ≤ EPS`) even when `margin` is 0 (D-13). Never output a match without both threshold and margin. Never let a cross-observation signal change the primary outcome (D-09).
 
 ## 4. Output shape (planned)
 
@@ -66,9 +66,10 @@ The evidence-conflict rule (R-5) is evaluated **before** the match rule (R-7). I
 - `margin_observed = s1 − s2` (if only one candidate: **TO CONFIRM**, default `s2` is undefined and the case goes to `uncertain` unless a calibrated background/impostor floor is used; A-08, 1:N only).
 - Comparing with a documented tolerance **EPS = 1e-9** (D-11):
   - threshold check: `s1 >= threshold - EPS`
-  - margin check: `(s1 - s2) >= margin - EPS`
+  - tie check: `(s1 - s2) <= EPS` → `uncertain` / `close_candidates` (an exact tie never matches, even when `margin` is 0; D-13)
+  - margin check: `(s1 - s2) > EPS` AND `(s1 - s2) >= margin - EPS`
   - below threshold: `s1 < threshold - EPS`
-  - under margin: `(s1 - s2) < margin - EPS`
+  - under margin (or tie): `(s1 - s2) <= EPS` OR `(s1 - s2) < margin - EPS`
 - **Why EPS (D-11, ASSUMPTION):** binary floating-point subtraction is not exact. For example `0.90 - 0.80`, `0.85 - 0.75` and `0.70 - 0.60` all evaluate to slightly below `0.10`. A value equal to the boundary must count as passing. EPS = 1e-9 is far below any meaningful score resolution and only absorbs float representation error. Alternatives considered: fixed-decimal rounding, or `decimal.Decimal` arithmetic (rejected for now: slower, and scores come from float embeddings). The Phase 3 policy implements these comparisons with EPS as a named constant.
 - Both `threshold` and `margin` are calibrated together on validation pairs: choose the operating point that meets the required error target for the path (targets **TBD after baseline**, D-05).
 
@@ -86,7 +87,7 @@ The evidence-conflict rule (R-5) is evaluated **before** the match rule (R-7). I
 
 All tests are pure logic with synthetic similarity scores; they verify rules, not accuracy. EPS = 1e-9 per D-11. The table below is mirrored in `tests/data/policy_cases.json`; `scripts/check_docs.py` fails if ids, expected outcomes or expected reasons drift from this file (A-11).
 
-| ID | Quality | Scores (s1, s2) | Threshold | Margin | Expected outcome | Reason code |
+| ID | Quality | Scores (best first) | Threshold | Margin | Expected outcome | Reason code |
 |---|---|---|---|---|---|---|
 | TC-01 | usable | 0.90, 0.60 | 0.80 | 0.10 | `match` | clears_threshold_and_margin |
 | TC-02 | usable | 0.70, 0.61 | 0.80 | 0.10 | `no_match` | below_threshold |
@@ -109,6 +110,21 @@ All tests are pure logic with synthetic similarity scores; they verify rules, no
 | TC-19 | usable | NaN, 0.10 | 0.80 | 0.10 | `uncertain` (fail closed) | invalid_score |
 | TC-20 | usable | +inf, 0.10 | 0.80 | 0.10 | `uncertain` (fail closed) | invalid_score |
 | TC-21 | usable | 1.5, 0.10 (outside `[-1, 1]`) | 0.80 | 0.10 | `uncertain` (fail closed) | invalid_score |
+| TC-22 | usable | 0.90, 0.90 (tie) | 0.80 | 0.0 | `uncertain` (exact tie never matches; D-13) | close_candidates |
+| TC-23 | usable | 0.90, 0.89 | 0.80 | 0.0 | `match` (margin 0.0, non-tie gap) | clears_threshold_and_margin |
+| TC-24 | usable | 0.85, 0.82 + evidence-conflict flag | 0.80 | 0.10 | `uncertain` (conflict with close candidates; R-5 before R-6) | evidence_conflict |
+| TC-25 | usable | 0.95 (single candidate) + evidence-conflict flag | 0.80 | 0.10 | `uncertain` (conflict with single candidate; R-5 before R-6) | evidence_conflict |
+| TC-26 | usable | 0.90, 0.88, 0.50 (3 candidates; second close, third far) | 0.80 | 0.10 | `uncertain` (margin is measured against the second candidate) | close_candidates |
+| TC-27 | usable | 0.79, 0.60 | 0.80 | 0.0 | `no_match` (below threshold with margin 0.0) | below_threshold |
+| TC-28 | usable | 0.80, 0.60 | 0.80 | 0.0 | `match` (threshold boundary with margin 0.0) | clears_threshold_and_margin |
+| TC-29 | usable | 0.95, 0.60 | 0.95 | 0.10 | `match` (threshold 0.95 boundary) | clears_threshold_and_margin |
+| TC-30 | usable | 0.949, 0.60 | 0.95 | 0.10 | `no_match` (just below threshold 0.95) | below_threshold |
+| TC-31 | usable | 0.99, 0.89 | 0.95 | 0.10 | `match` (exact margin boundary at threshold 0.95) | clears_threshold_and_margin |
+| TC-32 | usable | 0.99, 0.900001 | 0.95 | 0.10 | `uncertain` (just under margin at threshold 0.95) | close_candidates |
+| TC-33 | usable | 0.20, -0.50 | 0.20 | 0.20 | `match` (low threshold 0.20 boundary) | clears_threshold_and_margin |
+| TC-34 | usable | 0.199, -0.50 | 0.20 | 0.20 | `no_match` (just below low threshold 0.20) | below_threshold |
+| TC-35 | usable | 0.40, 0.20 | 0.20 | 0.20 | `match` (exact margin 0.20 boundary) | clears_threshold_and_margin |
+| TC-36 | usable | 0.40, 0.200001 | 0.20 | 0.20 | `uncertain` (just under margin 0.20) | close_candidates |
 
 Additional tests:
 - Config tests (not decision results): missing config raises `ConfigError` with reason `config_missing`; invalid config (threshold/margin not finite, threshold outside `[-1, 1]`, margin < 0, empty `calibration_id` or `dataset_hash`) raises `ConfigError` with reason `config_invalid` (D-11).
@@ -121,7 +137,8 @@ Additional tests:
 |---|---|
 | Scope of this document | 1:N re-identification only (A-08). 1:1 hostel verification is in `07a_verification_policy_1to1.md` (D-12) |
 | Single-candidate gallery margin | 1:N only. TO CONFIRM (default: `uncertain`, R-6; A-08) |
-| Low-quality match handling (Option A vs B) | ASSUMPTION: Option A with flag, config-switchable (A-07, R-8) |
+| Low-quality match handling (Option A vs B) | ASSUMPTION: Option A only in Phase 3 with flag; config switch to Option B deferred (TO CONFIRM, G-10; A-07, R-8) |
+| Exact tie (equal top scores) | ASSUMPTION: never matches, even when margin is 0 (`|s1 - s2| <= EPS` → `uncertain` / `close_candidates`; R-6, D-13) |
 | Float boundary comparisons | ASSUMPTION: EPS = 1e-9 tolerance on threshold and margin checks; scores must be finite and in `[-1, 1]`, else fail closed (D-11) |
 | Gallery size normalization (open-set vs closed-set) | TO CONFIRM before multi-source stage |
 | Threshold values | TBD after baseline calibration |
