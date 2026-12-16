@@ -10,8 +10,8 @@ venv/
 htmlcov/
 dist/
 build/
-data/
-reports/
+/data/
+/reports/
 *.onnx
 *.pt
 *.pth

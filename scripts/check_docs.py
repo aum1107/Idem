@@ -6,6 +6,8 @@ Checks:
 - No broken markdown links.
 - No referenced repo path is missing.
 - Schema top-level fields and required fields match docs/06_observation_schema.md.
+- The doc 07 test-case table (ids, expected outcomes, expected reasons) matches
+  tests/data/policy_cases.json.
 
 Run: python scripts/check_docs.py
 """
@@ -21,6 +23,8 @@ ROOT = Path(__file__).resolve().parents[1]
 DOCS_DIR = ROOT / "docs"
 SCHEMA_PATH = ROOT / "schemas" / "observation.schema.json"
 DOC06_PATH = DOCS_DIR / "06_observation_schema.md"
+DOC07_PATH = DOCS_DIR / "07_decision_policy.md"
+POLICY_CASES_PATH = ROOT / "tests" / "data" / "policy_cases.json"
 
 ID_PATTERN = re.compile(r"\b(FR|NFR|DG|TC|AT|DS|AN|SP|VT|D|G|J|A|M|T|R|V)-\d{1,3}\b")
 ID_DEF_PATTERN = re.compile(
@@ -169,12 +173,78 @@ def check_schema_matches_doc06() -> list[str]:
     return errors
 
 
+def _doc07_cases() -> dict[str, tuple[str, str]]:
+    """Parse the doc 07 section 7 table: id -> (expected outcome, expected reason)."""
+    text = DOC07_PATH.read_text(encoding="utf-8")
+    lines = text.splitlines()
+    rows: dict[str, tuple[str, str]] = {}
+    in_table = False
+    for line in lines:
+        if line.strip().startswith("| ID | Quality |"):
+            in_table = True
+            continue
+        if in_table:
+            if not line.startswith("|"):
+                break
+            cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+            if len(cells) < 7 or not re.fullmatch(r"TC-\d{1,3}", cells[0]):
+                continue
+            outcome_cell, reason_cell = cells[5], cells[6]
+            outcome_match = re.search(r"`([^`]+)`", outcome_cell)
+            reason_match = re.search(r"`?([a-z][a-z0-9_]+)`?", reason_cell)
+            outcome = outcome_match.group(1) if outcome_match else outcome_cell
+            reason = reason_match.group(1) if reason_match else reason_cell
+            rows[cells[0]] = (outcome, reason)
+    return rows
+
+
+def check_policy_cases() -> list[str]:
+    errors: list[str] = []
+    if not POLICY_CASES_PATH.exists():
+        return [f"missing policy cases file: {POLICY_CASES_PATH.relative_to(ROOT).as_posix()}"]
+
+    data = json.loads(POLICY_CASES_PATH.read_text(encoding="utf-8"))
+    json_cases: dict[str, tuple[str, str]] = {}
+    for section in ("cases", "config_cases"):
+        for case in data.get(section, []):
+            case_id = case["id"]
+            if case_id in json_cases:
+                errors.append(f"policy_cases.json: duplicate id {case_id}")
+            json_cases[case_id] = (case["expected_outcome"], case["expected_reason"])
+
+    doc_cases = _doc07_cases()
+    if not doc_cases:
+        errors.append("doc 07: test-case table (section 7) not found")
+        return errors
+
+    only_doc = sorted(set(doc_cases) - set(json_cases))
+    only_json = sorted(set(json_cases) - set(doc_cases))
+    if only_doc:
+        errors.append(f"doc 07 TC ids missing from policy_cases.json: {only_doc}")
+    if only_json:
+        errors.append(f"policy_cases.json ids missing from doc 07 table: {only_json}")
+
+    for case_id in sorted(set(doc_cases) & set(json_cases)):
+        doc_outcome, doc_reason = doc_cases[case_id]
+        json_outcome, json_reason = json_cases[case_id]
+        if doc_outcome != json_outcome:
+            errors.append(
+                f"{case_id}: doc 07 outcome {doc_outcome!r} != policy_cases.json {json_outcome!r}"
+            )
+        if doc_reason != json_reason:
+            errors.append(
+                f"{case_id}: doc 07 reason {doc_reason!r} != policy_cases.json {json_reason!r}"
+            )
+    return errors
+
+
 def main() -> int:
     files = markdown_files()
     errors = []
     errors.extend(check_ids(files))
     errors.extend(check_links_and_paths(files))
     errors.extend(check_schema_matches_doc06())
+    errors.extend(check_policy_cases())
 
     if errors:
         print(f"FAIL: {len(errors)} problem(s)")
@@ -182,7 +252,10 @@ def main() -> int:
             print(f"  - {error}")
         return 1
 
-    print(f"OK: {len(files)} markdown files checked; IDs, links, paths and schema/doc 06 match.")
+    print(
+        f"OK: {len(files)} markdown files checked; IDs, links, paths, schema/doc 06 "
+        "and doc 07 policy cases match."
+    )
     return 0
 
 

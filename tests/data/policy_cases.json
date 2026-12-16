@@ -1,0 +1,239 @@
+{
+  "_source": "docs/07_decision_policy.md section 7 (TC-01..TC-21). Single source of truth for doc 07 tests and scripts/check_docs.py drift check. Synthetic scores only.",
+  "_score_encoding": "Finite scores are JSON numbers. Non-finite scores are encoded as strings: \"NaN\", \"+inf\", \"-inf\". Empty list = no candidates.",
+  "cases": [
+    {
+      "id": "TC-01",
+      "quality_state": "usable",
+      "scores": [0.9, 0.6],
+      "threshold": 0.8,
+      "margin": 0.1,
+      "conflict": false,
+      "expected_outcome": "match",
+      "expected_reason": "clears_threshold_and_margin",
+      "expected_flags": []
+    },
+    {
+      "id": "TC-02",
+      "quality_state": "usable",
+      "scores": [0.7, 0.61],
+      "threshold": 0.8,
+      "margin": 0.1,
+      "conflict": false,
+      "expected_outcome": "no_match",
+      "expected_reason": "below_threshold",
+      "expected_flags": []
+    },
+    {
+      "id": "TC-03",
+      "quality_state": "usable",
+      "scores": [0.85, 0.82],
+      "threshold": 0.8,
+      "margin": 0.1,
+      "conflict": false,
+      "expected_outcome": "uncertain",
+      "expected_reason": "close_candidates",
+      "expected_flags": ["review_required"]
+    },
+    {
+      "id": "TC-04",
+      "quality_state": "usable",
+      "scores": [0.85, 0.85],
+      "threshold": 0.8,
+      "margin": 0.1,
+      "conflict": false,
+      "expected_outcome": "uncertain",
+      "expected_reason": "close_candidates",
+      "expected_flags": ["review_required"]
+    },
+    {
+      "id": "TC-05",
+      "quality_state": "insufficient",
+      "scores": [0.99, 0.1],
+      "threshold": 0.8,
+      "margin": 0.1,
+      "conflict": false,
+      "expected_outcome": "insufficient_quality",
+      "expected_reason": "low_quality_input",
+      "expected_flags": []
+    },
+    {
+      "id": "TC-06",
+      "quality_state": "usable",
+      "scores": [],
+      "threshold": 0.8,
+      "margin": 0.1,
+      "conflict": false,
+      "expected_outcome": "no_match",
+      "expected_reason": "no_candidates",
+      "expected_flags": []
+    },
+    {
+      "id": "TC-07",
+      "quality_state": "usable",
+      "scores": [0.9, 0.8],
+      "threshold": 0.8,
+      "margin": 0.1,
+      "conflict": false,
+      "expected_outcome": "match",
+      "expected_reason": "clears_threshold_and_margin",
+      "expected_flags": []
+    },
+    {
+      "id": "TC-08",
+      "quality_state": "usable",
+      "scores": [0.85, 0.751],
+      "threshold": 0.8,
+      "margin": 0.1,
+      "conflict": false,
+      "expected_outcome": "uncertain",
+      "expected_reason": "close_candidates",
+      "expected_flags": ["review_required"]
+    },
+    {
+      "id": "TC-09",
+      "quality_state": "usable",
+      "scores": [0.95],
+      "threshold": 0.8,
+      "margin": 0.1,
+      "conflict": false,
+      "expected_outcome": "uncertain",
+      "expected_reason": "single_candidate_insufficient_margin",
+      "expected_flags": ["review_required"]
+    },
+    {
+      "id": "TC-10",
+      "quality_state": "low_quality",
+      "scores": [0.9, 0.6],
+      "threshold": 0.8,
+      "margin": 0.1,
+      "conflict": false,
+      "expected_outcome": "match",
+      "expected_reason": "low_quality_match",
+      "expected_flags": ["quality_warning", "review_required"]
+    },
+    {
+      "id": "TC-11",
+      "quality_state": "usable",
+      "scores": [0.9, 0.6],
+      "threshold": 0.8,
+      "margin": 0.1,
+      "conflict": true,
+      "expected_outcome": "uncertain",
+      "expected_reason": "evidence_conflict",
+      "expected_flags": ["review_required"]
+    },
+    {
+      "id": "TC-12",
+      "quality_state": "usable",
+      "scores": [0.79, 0.3],
+      "threshold": 0.8,
+      "margin": 0.1,
+      "conflict": false,
+      "expected_outcome": "no_match",
+      "expected_reason": "below_threshold",
+      "expected_flags": []
+    },
+    {
+      "id": "TC-13",
+      "quality_state": "usable",
+      "scores": [0.9, 0.6, 0.59],
+      "threshold": 0.8,
+      "margin": 0.1,
+      "conflict": false,
+      "expected_outcome": "match",
+      "expected_reason": "clears_threshold_and_margin",
+      "expected_flags": []
+    },
+    {
+      "id": "TC-15",
+      "quality_state": "insufficient",
+      "scores": [],
+      "threshold": 0.8,
+      "margin": 0.1,
+      "conflict": false,
+      "expected_outcome": "insufficient_quality",
+      "expected_reason": "low_quality_input",
+      "expected_flags": []
+    },
+    {
+      "id": "TC-16",
+      "quality_state": "usable",
+      "scores": [0.8, 0.5],
+      "threshold": 0.8,
+      "margin": 0.1,
+      "conflict": false,
+      "expected_outcome": "match",
+      "expected_reason": "clears_threshold_and_margin",
+      "expected_flags": []
+    },
+    {
+      "id": "TC-17",
+      "quality_state": "usable",
+      "scores": [0.7, 0.6],
+      "threshold": 0.7,
+      "margin": 0.1,
+      "conflict": false,
+      "expected_outcome": "match",
+      "expected_reason": "clears_threshold_and_margin",
+      "expected_flags": []
+    },
+    {
+      "id": "TC-18",
+      "quality_state": "usable",
+      "scores": [0.8, 0.700001],
+      "threshold": 0.8,
+      "margin": 0.1,
+      "conflict": false,
+      "expected_outcome": "uncertain",
+      "expected_reason": "close_candidates",
+      "expected_flags": ["review_required"]
+    },
+    {
+      "id": "TC-19",
+      "quality_state": "usable",
+      "scores": ["NaN", 0.1],
+      "threshold": 0.8,
+      "margin": 0.1,
+      "conflict": false,
+      "expected_outcome": "uncertain",
+      "expected_reason": "invalid_score",
+      "expected_flags": ["review_required"]
+    },
+    {
+      "id": "TC-20",
+      "quality_state": "usable",
+      "scores": ["+inf", 0.1],
+      "threshold": 0.8,
+      "margin": 0.1,
+      "conflict": false,
+      "expected_outcome": "uncertain",
+      "expected_reason": "invalid_score",
+      "expected_flags": ["review_required"]
+    },
+    {
+      "id": "TC-21",
+      "quality_state": "usable",
+      "scores": [1.5, 0.1],
+      "threshold": 0.8,
+      "margin": 0.1,
+      "conflict": false,
+      "expected_outcome": "uncertain",
+      "expected_reason": "invalid_score",
+      "expected_flags": ["review_required"]
+    }
+  ],
+  "config_cases": [
+    {
+      "id": "TC-14",
+      "quality_state": "usable",
+      "scores": [0.9, 0.6],
+      "threshold": null,
+      "margin": null,
+      "conflict": false,
+      "expected_outcome": "ConfigError",
+      "expected_reason": "config_missing",
+      "expected_flags": []
+    }
+  ]
+}
