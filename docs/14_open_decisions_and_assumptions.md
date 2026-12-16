@@ -38,6 +38,9 @@ Last updated: 2026-12-16. Update this file when a decision is made. Status value
 | A-08 | Single-candidate gallery (no second score) defaults to `uncertain` — **1:N only** (`07_decision_policy.md` R-6). The 1:1 hostel path is threshold-only and has no margin (`07a_verification_policy_1to1.md`) | `07_decision_policy.md` R-6 | ASSUMPTION; TO CONFIRM (1:N only) |
 | A-09 | Default retention for recent-observations store is a TTL, exact period TO CONFIRM | Gallery design | TO CONFIRM |
 | A-10 | Quality score heuristics (blur/occlusion/pose methods) TO CONFIRM | Quality gate | TO CONFIRM |
+| A-11 | Single source of truth for doc 07 tests is `tests/data/policy_cases.json` (TC-01..TC-21; `config_cases` holds TC-14). Non-finite scores are encoded as strings `"NaN"`, `"+inf"`, `"-inf"`. `scripts/check_docs.py` fails if the doc 07 table ids, expected outcomes or expected reasons drift from this file (2026-12-16) | `tests/data/policy_cases.json`, `scripts/check_docs.py`, `tests/test_decision.py` | ASSUMPTION |
+| A-12 | `decide()` accepts optional keyword-only `observation_id` and `model_version` that only fill the `DecisionResult` provenance fields; they never affect the policy outcome. Bare policy tests may leave them null (2026-12-16) | `src/idem/common/decision.py` | ASSUMPTION |
+| A-13 | Policy config loader reads a Python mapping or a JSON file only (no YAML; no new dependency). Required keys: `threshold`, `margin`, `calibration_id`, `dataset_hash`. Missing file, missing key or null key value → `ConfigError` `config_missing`; invalid value or non-object JSON → `config_invalid` (2026-12-16) | `src/idem/common/config.py` | ASSUMPTION |
 
 ## D. Additional open items from review
 
@@ -75,3 +78,5 @@ Last updated: 2026-12-16. Update this file when a decision is made. Status value
 | 2026-12-16 | D-12 | 1:1 hostel policy: low-quality sample downgraded to `uncertain`, routed to retry/fallback, never `verified` with a warning; 1:1 policy is docs-only in Phase 3 | Team |
 | 2026-12-16 | G-09 | "Drop Python 3.11?" logged as TO CONFIRM; it currently holds numpy at 2.4.6 | Team |
 | 2026-12-16 | D-12 | 1:1 low-quality reason code renamed `low_quality_input` → `low_quality_sample` to avoid collision with the 1:N `low_quality_input` code; `07a_verification_policy_1to1.md` updated | Team |
+| 2026-12-16 | A-11 | Phase 3 Step 1: `tests/data/policy_cases.json` added as single source for TC-01..TC-21; `scripts/check_docs.py` now fails on drift between the doc 07 table and the JSON file | Team |
+| 2026-12-16 | A-12, A-13 | Phase 3 Step 2: `src/idem/common/observation.py`, `src/idem/common/config.py`, `src/idem/common/decision.py` added; observation model mirrors schema 0.1.1; policy config is mapping/JSON only; `decide()` takes optional provenance pass-through keywords | Team |

@@ -84,7 +84,7 @@ The evidence-conflict rule (R-5) is evaluated **before** the match rule (R-7). I
 
 ## 7. Test-case table (for Phase 3 unit tests)
 
-All tests are pure logic with synthetic similarity scores; they verify rules, not accuracy. EPS = 1e-9 per D-11.
+All tests are pure logic with synthetic similarity scores; they verify rules, not accuracy. EPS = 1e-9 per D-11. The table below is mirrored in `tests/data/policy_cases.json`; `scripts/check_docs.py` fails if ids, expected outcomes or expected reasons drift from this file (A-11).
 
 | ID | Quality | Scores (s1, s2) | Threshold | Margin | Expected outcome | Reason code |
 |---|---|---|---|---|---|---|
