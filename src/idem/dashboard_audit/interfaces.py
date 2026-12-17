@@ -76,14 +76,30 @@ class AuditEvent:
             "detector_version",
             "quality_gate_version",
             "embedder_version",
+            "model_version",
         ):
             value = getattr(self, name)
             if not isinstance(value, str) or not value.strip():
                 raise ValueError(f"{name} must be a non-empty string")
+        if self.model_version != self.embedder_version:
+            raise ValueError("model_version must equal embedder_version")
         if not isinstance(self.is_stub, bool):
             raise ValueError("is_stub must be a bool")
         if not isinstance(self.not_evidence, bool):
             raise ValueError("not_evidence must be a bool")
+        any_stub = any(
+            version.startswith("stub-")
+            for version in (
+                self.detector_version,
+                self.quality_gate_version,
+                self.embedder_version,
+                self.model_version,
+            )
+        )
+        if self.is_stub != any_stub:
+            raise ValueError(
+                "is_stub must equal whether any component/model version starts with 'stub-'"
+            )
         if self.is_stub and not self.not_evidence:
             raise ValueError("not_evidence must be true when is_stub is true")
         # Reuse DecisionResult validation for outcome, reason, provenance and
@@ -112,7 +128,11 @@ class AuditSink(Protocol):
     """Contract for an append-only audit sink of audit events.
 
     Inputs:
-        One ``AuditEvent`` per ``write`` call.
+        One ``AuditEvent`` per ``write`` call. An audit event carries
+        ``source_id``, timestamps and ``candidate_identity_id``; these are
+        personal data under `docs/02_lawful_use_privacy_plan.md`. The Phase 3
+        file sink is for synthetic stub data only and has no retention or
+        access control.
 
     Outputs:
         A durable audit record with the event fields (one JSON line per event
@@ -121,7 +141,10 @@ class AuditSink(Protocol):
 
     Errors:
         ``TypeError`` for anything that is not an ``AuditEvent``;
-        ``OSError`` when the caller-supplied output path cannot be written.
+        ``ValueError`` from the Phase 3 file sink when an event has
+        ``is_stub`` False (refused until a later phase defines retention and
+        access control); ``OSError`` when the caller-supplied output path
+        cannot be written.
 
     Must not do:
         Must not modify the event or change its primary outcome, must not

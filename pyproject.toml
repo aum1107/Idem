@@ -44,13 +44,9 @@ select = ["E", "F", "I", "UP", "B"]
 [tool.mypy]
 python_version = "3.11"
 files = [
-  "src/idem/ingestion/interfaces.py",
-  "src/idem/detection_quality/interfaces.py",
-  "src/idem/embedding/interfaces.py",
-  "src/idem/gallery/interfaces.py",
-  "src/idem/matching/interfaces.py",
-  "src/idem/dashboard_audit/interfaces.py",
-  "src/idem/common",
+  "src/idem",
   "tests/test_interfaces.py",
 ]
+disallow_untyped_defs = true
+check_untyped_defs = true
 warn_unused_ignores = true

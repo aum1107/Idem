@@ -26,6 +26,8 @@
 | C Hostel enrollment | Consent record + encrypted template + minimal resident record | Until withdrawal or retention limit; **TO CONFIRM** | Restricted admin roles **TO CONFIRM** | Separate store and key from A/B |
 | C Hostel access events | Minimal event metadata (time, outcome, template ID — not raw video by default) | **TO CONFIRM** | Restricted | Manual fallback path logged |
 
+**Phase 3 audit sink (temporary, D-16):** the Phase 3 JSONL file audit sink is for synthetic stub data only. It has no retention or access control. An audit event carries `source_id`, timestamps and `candidate_identity_id`, which are personal data under this plan. The file sink refuses any event with `is_stub` False (`ValueError`) until a later phase defines retention and access control and replaces this temporary sink.
+
 ## 3. Consent content checklist (for legal review)
 
 - [ ] Purpose stated in plain language (access verification, not surveillance).

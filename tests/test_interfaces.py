@@ -15,7 +15,7 @@ import numpy as np
 import pytest
 from contract_helpers import assert_matcher_contract, make_gallery
 
-from idem.common.config import load_policy_config
+from idem.common.config import PolicyConfig, load_policy_config
 from idem.common.decision import DecisionResult, decide
 from idem.common.observation import FaceBBox, Quality
 from idem.dashboard_audit.interfaces import AuditEvent, AuditSink
@@ -160,7 +160,9 @@ class FakeAuditSink:
         self.records.append(event)
 
 
-def make_item(payload: bytes = b"synthetic-frame-bytes", observation_id: str = "obs-0001"):
+def make_item(
+    payload: bytes = b"synthetic-frame-bytes", observation_id: str = "obs-0001"
+) -> SourceItem:
     timestamp = datetime(2026, 12, 16, 10, 0, tzinfo=UTC)
     return SourceItem(
         source_id="file-source-01",
@@ -177,7 +179,7 @@ def make_embedding(seed: bytes, version: str = "stub-0.0.0") -> Embedding:
     return FakeEmbedder(version).embed(seed)
 
 
-def make_config():
+def make_config() -> PolicyConfig:
     return load_policy_config(
         {
             "threshold": 0.8,

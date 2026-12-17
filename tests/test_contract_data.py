@@ -138,6 +138,7 @@ def make_event(**overrides: Any) -> AuditEvent:
         {"payload": b""},
         {"payload": "not-bytes"},
         {"timestamp": "2026-12-17T10:00:00+00:00"},
+        {"source_type": "satellite"},
     ],
     ids=[
         "empty-source-id",
@@ -154,6 +155,7 @@ def make_event(**overrides: Any) -> AuditEvent:
         "empty-payload",
         "non-bytes-payload",
         "string-timestamp",
+        "unknown-source-type",
     ],
 )
 def test_source_item_rejects_invalid_values(overrides: dict[str, Any]) -> None:
@@ -331,6 +333,48 @@ def test_audit_event_not_evidence_is_true_whenever_is_stub() -> None:
         model_version="model-1.0.0",
     )
     assert non_stub.not_evidence is False
+
+
+def test_audit_event_is_stub_equals_any_stub_component_version() -> None:
+    # All-stub versions with is_stub False must fail.
+    with pytest.raises(ValueError):
+        make_event(is_stub=False, not_evidence=False)
+    # Mixed stub and real versions with is_stub False must fail.
+    with pytest.raises(ValueError):
+        make_event(
+            is_stub=False,
+            not_evidence=False,
+            detector_version="stub-0.0.0",
+            quality_gate_version="model-1.0.0",
+            embedder_version="model-1.0.0",
+            model_version="model-1.0.0",
+        )
+    # Mixed stub and real versions with is_stub True is valid.
+    mixed = make_event(
+        is_stub=True,
+        not_evidence=True,
+        detector_version="stub-0.0.0",
+        quality_gate_version="model-1.0.0",
+        embedder_version="model-1.0.0",
+        model_version="model-1.0.0",
+    )
+    assert mixed.is_stub is True
+    assert mixed.not_evidence is True
+    # All-real versions with is_stub True must fail.
+    with pytest.raises(ValueError):
+        make_event(
+            is_stub=True,
+            not_evidence=True,
+            detector_version="model-1.0.0",
+            quality_gate_version="model-1.0.0",
+            embedder_version="model-1.0.0",
+            model_version="model-1.0.0",
+        )
+
+
+def test_audit_event_model_version_must_equal_embedder_version() -> None:
+    with pytest.raises(ValueError):
+        make_event(embedder_version="stub-0.0.1", model_version="stub-0.0.0")
 
 
 @pytest.mark.parametrize(

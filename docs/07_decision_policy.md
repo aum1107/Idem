@@ -60,7 +60,7 @@ The evidence-conflict rule (R-5) is evaluated **before** the match rule (R-7). I
 | `anomaly_event_ids` | Filled by anomaly layer, not decision policy |
 | `review_required` | true for `uncertain`, anomalies, and configured low-quality matches |
 
-**Audit record (D-15):** `AuditSink.write` takes a frozen `AuditEvent`, not a bare `DecisionResult`; it raises `TypeError` for any other object. `AuditEvent` carries `observation_id`, `source_id`, `source_type`, `timestamp`, `ingested_at`, quality state and score, per-component versions (`detector_version`, `quality_gate_version`, `embedder_version`), `is_stub`, the `DecisionResult` fields above, and `not_evidence`. `not_evidence` must be true whenever `is_stub` is true. It must not contain raw frames, face crops, embedding vectors or `frame_ref`.
+**Audit record (D-15):** `AuditSink.write` takes a frozen `AuditEvent`, not a bare `DecisionResult`; it raises `TypeError` for any other object. `AuditEvent` carries `observation_id`, `source_id`, `source_type`, `timestamp`, `ingested_at`, quality state and score, per-component versions (`detector_version`, `quality_gate_version`, `embedder_version`), `is_stub`, the `DecisionResult` fields above, and `not_evidence`. `not_evidence` must be true whenever `is_stub` is true. `is_stub` must equal whether any component or model version starts with `stub-`, and `model_version` must equal `embedder_version` (D-15, H1). It must not contain raw frames, face crops, embedding vectors or `frame_ref`. In Phase 3, the JSONL file sink accepts synthetic stub events only and raises `ValueError` for `is_stub` False (D-16).
 
 ## 5. Margin logic and boundary comparisons
 

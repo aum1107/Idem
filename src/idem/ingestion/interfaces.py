@@ -10,6 +10,7 @@ from datetime import datetime
 from typing import Literal, Protocol, runtime_checkable
 
 SourceType = Literal["camera", "drone", "file", "unknown"]
+_SOURCE_TYPES = ("camera", "drone", "file", "unknown")
 
 
 @dataclass(frozen=True)
@@ -36,6 +37,8 @@ class SourceItem:
             raise ValueError("source_id must be a non-empty string")
         if not isinstance(self.observation_id, str) or not self.observation_id.strip():
             raise ValueError("observation_id must be a non-empty string")
+        if not isinstance(self.source_type, str) or self.source_type not in _SOURCE_TYPES:
+            raise ValueError(f"unknown source_type: {self.source_type!r}")
         for name in ("timestamp", "ingested_at"):
             value = getattr(self, name)
             if not isinstance(value, datetime) or value.tzinfo is None or value.utcoffset() is None:

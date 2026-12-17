@@ -7,6 +7,8 @@ from typing import Literal, Protocol, runtime_checkable
 
 from idem.embedding.interfaces import Embedding
 
+GalleryPurpose = Literal["reid", "hostel"]
+
 
 @dataclass(frozen=True)
 class Template:
@@ -50,7 +52,7 @@ class Gallery(Protocol):
     """
 
     @property
-    def purpose(self) -> Literal["reid", "hostel"]:
+    def purpose(self) -> GalleryPurpose:
         """Read-only gallery purpose: ``"reid"`` or ``"hostel"``."""
         ...
 
