@@ -125,6 +125,9 @@ All tests are pure logic with synthetic similarity scores; they verify rules, no
 | TC-34 | usable | 0.199, -0.50 | 0.20 | 0.20 | `no_match` (just below low threshold 0.20) | below_threshold |
 | TC-35 | usable | 0.40, 0.20 | 0.20 | 0.20 | `match` (exact margin 0.20 boundary) | clears_threshold_and_margin |
 | TC-36 | usable | 0.40, 0.200001 | 0.20 | 0.20 | `uncertain` (just under margin 0.20) | close_candidates |
+| TC-37 | usable | 0.30, 0.00 (threshold `0.1 + 0.2` = 0.30000000000000004 in float) | 0.30000000000000004 | 0.10 | `match` (threshold boundary needs EPS) | clears_threshold_and_margin |
+| TC-38 | usable | 0.80 - 5e-10, 0.00 (within EPS below threshold) | 0.80 | 0.10 | `match` (score is 5e-10 below threshold, inside EPS = 1e-9) | clears_threshold_and_margin |
+| TC-39 | usable | 0.80 - 2e-9, 0.00 (beyond EPS below threshold) | 0.80 | 0.10 | `no_match` (score is 2e-9 below threshold, outside EPS = 1e-9) | below_threshold |
 
 Additional tests:
 - Config tests (not decision results): missing config raises `ConfigError` with reason `config_missing`; invalid config (threshold/margin not finite, threshold outside `[-1, 1]`, margin < 0, empty `calibration_id` or `dataset_hash`) raises `ConfigError` with reason `config_invalid` (D-11).

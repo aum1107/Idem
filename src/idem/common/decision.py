@@ -17,8 +17,6 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, replace
 from typing import Literal
 
-import numpy as np
-
 from idem.common.config import CONFIG_INVALID, ConfigError, PolicyConfig
 
 EPS = 1e-9
@@ -81,9 +79,12 @@ class DecisionResult:
 
 
 def _is_valid_score(score: object) -> bool:
-    if isinstance(score, (bool, np.bool_)) or not isinstance(score, numbers.Real):
+    if isinstance(score, bool) or not isinstance(score, numbers.Real):
         return False
-    value = float(score)
+    try:
+        value = float(score)
+    except OverflowError:
+        return False
     if not math.isfinite(value):
         return False
     return -1.0 <= value <= 1.0

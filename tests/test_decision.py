@@ -498,11 +498,23 @@ def test_bool_scores_fail_closed(bad: Any) -> None:
 
 @pytest.mark.parametrize(
     "bad",
-    [float("nan"), float("inf"), float("-inf"), np.float32("nan"), np.float32("inf"), 1.5, -1.5],
+    [
+        float("nan"),
+        float("inf"),
+        float("-inf"),
+        np.float32("nan"),
+        np.float32("inf"),
+        1.5,
+        -1.5,
+        10**400,
+        -(10**400),
+    ],
 )
 def test_non_finite_and_out_of_range_scores_fail_closed(bad: Any) -> None:
     result = decide("usable", [("anon-id-a", bad), ("anon-id-b", 0.1)], False, config_for(), **OBS)
     assert result.reason_code == "invalid_score"
+    assert result.primary_outcome == "uncertain"
+    assert result.review_required is True
 
 
 # F2: ties never match, even when margin is 0.

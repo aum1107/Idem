@@ -29,7 +29,7 @@ flowchart LR
 
 | Module (package) | Responsibility | Input → Output | Swappable behind | BP |
 |---|---|---|---|---|
-| `ingestion` | Read image/video from file or stream; attach `source_id`, offset clock; sample frames | Source → raw frame + source metadata | `InputAdapter` | §09 |
+| `ingestion` | Read image/video from file or stream; attach `source_id`, offset clock; sample frames | Source → raw frame + source metadata | `SourceAdapter` | §09 |
 | `detection_quality` | Detect face; reject too small/unreliable; compute quality score + state | Frame → face box/crop + quality metadata | `Detector`, `QualityGate` | §02, §03, §06 |
 | `embedding` | Normalize face; run selected model; return vector + `model_version` | Face crop → embedding | `Embedder` | §02, §06 |
 | `gallery` | Store permitted templates (enroll/update/delete); separate stores per path; recent-observation TTL store | Embedding + ID → stored template | `Gallery` | §05, §08, §09 |
@@ -37,6 +37,35 @@ flowchart LR
 | `anomaly` | Rules across observations: conflict, implausible transition, repeated low confidence | Observation/outcome stream → anomaly events | `AnomalyDetector` | §03, §05 |
 | `common` | Observation schema, config, versions, pure decision policy | — | — | §02, §04 |
 | `dashboard_audit` | Event log, audit trail, review status, source health view | Events → audit records/view | `AuditSink` | §03, §09 |
+
+## Module contracts (Phase 3 Step 3)
+
+Each pipeline package has one contract module with `typing.Protocol` interfaces (A-18).
+Docstrings in each protocol state its inputs, outputs, errors and must-not-do rules.
+Contract tests use trivial fakes only (`tests/test_interfaces.py`).
+
+| Package | Contract module | Protocols and data carriers |
+|---|---|---|
+| `ingestion` | `src/idem/ingestion/interfaces.py` | `SourceAdapter`, `SourceItem` |
+| `detection_quality` | `src/idem/detection_quality/interfaces.py` | `Detector`, `QualityGate`, `Detection`, `QualityAssessment` |
+| `embedding` | `src/idem/embedding/interfaces.py` | `Embedder`, `Embedding` |
+| `gallery` | `src/idem/gallery/interfaces.py` | `Gallery`, `Template` |
+| `matching` | `src/idem/matching/interfaces.py` | `Matcher`, `Candidate` |
+| `dashboard_audit` | `src/idem/dashboard_audit/interfaces.py` | `AuditSink` |
+
+The `common` package has no protocol module: `decide()` is the pure policy API.
+
+## Module wiring (Phase 3)
+
+| Stage | Contract | Planned Phase 3 implementation | Wiring notes |
+|---|---|---|---|
+| 1. Ingestion | `SourceAdapter` in `src/idem/ingestion/interfaces.py` | file/folder adapter | `source_id`, `source_type="file"`, optional `source_clock_offset_s`, source `timestamp`, separate `ingested_at` (D-07) |
+| 2. Detection & quality | `Detector`, `QualityGate` in `src/idem/detection_quality/interfaces.py` | SHA-256 stub, no image decoding | quality state feeds the decision policy; stub provenance is `is_stub=true`, `model_version="stub-0.0.0"` (D-08) |
+| 3. Embedding | `Embedder` in `src/idem/embedding/interfaces.py` | deterministic seeded unit-vector stub | returns versioned embedding + `model_version`; stub versions start with `stub-` (D-08) |
+| 4. Gallery | `Gallery` in `src/idem/gallery/interfaces.py` | in-memory stub only | one template per identity; separate per path; no persistence in Phase 3 |
+| 5. Matching | `Matcher` in `src/idem/matching/interfaces.py` | cosine-similarity stub | ranked candidates only: float64 similarity, exactly one score per identity (templates aggregated upstream), similarity only, never a decision (D-14) |
+| 6. Decision | `decide()` in `src/idem/common/decision.py` | implemented (Step 2) | runner/pipeline passes `observation_id` and `model_version` from the `ObservationRecord` into `decide()` (A-19) |
+| 7. Output & audit | `AuditSink` in `src/idem/dashboard_audit/interfaces.py` | JSONL file sink | one JSON line per `DecisionResult`; no raw frames, crops or embeddings |
 
 ## Source-node contract (BP §04, §02)
 

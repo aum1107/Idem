@@ -48,7 +48,10 @@ class PolicyConfig(BaseModel):
     def _must_be_finite_number(cls, value: Any) -> float:
         if isinstance(value, (bool, np.bool_)) or not isinstance(value, numbers.Real):
             raise ValueError("must be a finite number")
-        number = float(value)
+        try:
+            number = float(value)
+        except OverflowError:
+            raise ValueError("must be a finite number") from None
         if not math.isfinite(number):
             raise ValueError("must be a finite number")
         return number

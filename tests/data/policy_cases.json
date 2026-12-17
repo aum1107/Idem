@@ -1,5 +1,5 @@
 {
-  "_source": "docs/07_decision_policy.md section 7 (TC-01..TC-21). Single source of truth for doc 07 tests and scripts/check_docs.py drift check. Synthetic scores only.",
+  "_source": "docs/07_decision_policy.md section 7 (TC-01..TC-39). Single source of truth for doc 07 tests and scripts/check_docs.py drift check. Synthetic scores only.",
   "_score_encoding": "Finite scores are JSON numbers. Non-finite scores are encoded as strings: \"NaN\", \"+inf\", \"-inf\". Empty list = no candidates.",
   "cases": [
     {
@@ -386,6 +386,39 @@
       "expected_outcome": "uncertain",
       "expected_reason": "close_candidates",
       "expected_flags": ["review_required"]
+    },
+    {
+      "id": "TC-37",
+      "quality_state": "usable",
+      "scores": [0.3, 0.0],
+      "threshold": 0.30000000000000004,
+      "margin": 0.1,
+      "conflict": false,
+      "expected_outcome": "match",
+      "expected_reason": "clears_threshold_and_margin",
+      "expected_flags": []
+    },
+    {
+      "id": "TC-38",
+      "quality_state": "usable",
+      "scores": [0.7999999995, 0.0],
+      "threshold": 0.8,
+      "margin": 0.1,
+      "conflict": false,
+      "expected_outcome": "match",
+      "expected_reason": "clears_threshold_and_margin",
+      "expected_flags": []
+    },
+    {
+      "id": "TC-39",
+      "quality_state": "usable",
+      "scores": [0.799999998, 0.0],
+      "threshold": 0.8,
+      "margin": 0.1,
+      "conflict": false,
+      "expected_outcome": "no_match",
+      "expected_reason": "below_threshold",
+      "expected_flags": []
     }
   ],
   "config_cases": [

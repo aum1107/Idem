@@ -188,3 +188,13 @@ def test_numpy_bool_config_rejected(field: str, bad: Any) -> None:
     with pytest.raises(ConfigError) as exc_info:
         load_policy_config(data)
     assert exc_info.value.reason_code == CONFIG_INVALID
+
+
+@pytest.mark.parametrize("bad", [10**400, -(10**400)])
+@pytest.mark.parametrize("field", ["threshold", "margin"])
+def test_overflowing_integer_config_raises_config_invalid(field: str, bad: Any) -> None:
+    data = valid_dict()
+    data[field] = bad
+    with pytest.raises(ConfigError) as exc_info:
+        load_policy_config(data)
+    assert exc_info.value.reason_code == CONFIG_INVALID
