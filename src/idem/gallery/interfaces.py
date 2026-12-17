@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Protocol, runtime_checkable
+from typing import Literal, Protocol, runtime_checkable
 
 from idem.embedding.interfaces import Embedding
 
@@ -21,7 +21,10 @@ class Gallery(Protocol):
     """Contract for an in-memory-only identity template gallery.
 
     One template is stored per identity ID; aggregation of multiple samples
-    for one identity happens upstream of ``enroll``.
+    for one identity happens upstream of ``enroll``. Each gallery has a
+    read-only ``purpose`` attribute: ``"reid"`` for 1:N Re-ID or
+    ``"hostel"`` for 1:1 verification. The hostel gallery is docs-only in
+    Phase 3 (docs/05). The 1:N matcher accepts only ``purpose == "reid"``.
 
     Inputs:
         ``enroll`` takes one ``Template``; ``delete`` takes an identity ID.
@@ -42,8 +45,14 @@ class Gallery(Protocol):
         Must not persist templates to disk or network in Phase 3, encrypt,
         store raw frames or crops, share state between 1:N Re-ID and 1:1
         hostel stores, compute similarity, apply threshold or margin, or
-        produce a decision outcome. Each instance is one path-local store.
+        produce a decision outcome. Each instance is one path-local store. The
+        ``purpose`` attribute must not change after construction.
     """
+
+    @property
+    def purpose(self) -> Literal["reid", "hostel"]:
+        """Read-only gallery purpose: ``"reid"`` or ``"hostel"``."""
+        ...
 
     def enroll(self, template: Template) -> None:
         """Add one identity template; see the class contract."""

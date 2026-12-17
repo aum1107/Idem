@@ -14,7 +14,8 @@ class Embedding:
 
     ``vector`` must be a non-empty 1-D finite float64 numpy array with
     non-zero norm. ``model_version`` must be a non-empty string; stub
-    implementations use a ``stub-`` prefix (D-08).
+    implementations use a ``stub-`` prefix (D-08). The stored vector is a
+    read-only copy: the caller's array and its flags are not changed.
     """
 
     vector: np.ndarray
@@ -38,6 +39,9 @@ class Embedding:
             raise ValueError("embedding vector must have a non-zero norm")
         if not isinstance(self.model_version, str) or not self.model_version.strip():
             raise ValueError("model_version must be a non-empty string")
+        copied = np.array(self.vector, copy=True)
+        copied.setflags(write=False)
+        object.__setattr__(self, "vector", copied)
 
 
 @runtime_checkable

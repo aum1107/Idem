@@ -1,4 +1,4 @@
-.PHONY: install install-dev lint format test check
+.PHONY: install install-dev lint format typecheck test check
 
 PYTHON ?= python
 
@@ -17,7 +17,10 @@ lint:
 format:
 	ruff format .
 
+typecheck:
+	mypy
+
 test:
 	pytest
 
-check: lint test
+check: lint typecheck test

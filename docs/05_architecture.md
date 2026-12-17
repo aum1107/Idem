@@ -38,7 +38,7 @@ flowchart LR
 | `common` | Observation schema, config, versions, pure decision policy | — | — | §02, §04 |
 | `dashboard_audit` | Event log, audit trail, review status, source health view | Events → audit records/view | `AuditSink` | §03, §09 |
 
-## Module contracts (Phase 3 Step 3)
+## Module contracts (Phase 3 Steps 3 and 3b)
 
 Each pipeline package has one contract module with `typing.Protocol` interfaces (A-18).
 Docstrings in each protocol state its inputs, outputs, errors and must-not-do rules.
@@ -50,22 +50,31 @@ Contract tests use trivial fakes only (`tests/test_interfaces.py`).
 | `detection_quality` | `src/idem/detection_quality/interfaces.py` | `Detector`, `QualityGate`, `Detection`, `QualityAssessment` |
 | `embedding` | `src/idem/embedding/interfaces.py` | `Embedder`, `Embedding` |
 | `gallery` | `src/idem/gallery/interfaces.py` | `Gallery`, `Template` |
-| `matching` | `src/idem/matching/interfaces.py` | `Matcher`, `Candidate` |
-| `dashboard_audit` | `src/idem/dashboard_audit/interfaces.py` | `AuditSink` |
+| `matching` | `src/idem/matching/interfaces.py` | `Matcher`, `Candidate` (imported from `src/idem/common/decision.py`) |
+| `dashboard_audit` | `src/idem/dashboard_audit/interfaces.py` | `AuditSink`, `AuditEvent` |
 
 The `common` package has no protocol module: `decide()` is the pure policy API.
+`Candidate` is defined once in `src/idem/common/decision.py` and imported by the matcher contract.
+
+Step 3b contract rules (A-20, A-21, D-14, D-15):
+
+- Data carriers validate themselves: `SourceItem`, `Detection`, `QualityAssessment`, `Embedding` and `AuditEvent` reject invalid values in `__post_init__`. `Embedding` stores a read-only copy of the vector and does not change the caller's array flags.
+- The quality gate raises `ValueError` when `detection.observation_id` differs from `item.observation_id`; when `detection.found` is false the gate returns quality state `insufficient`. The pipeline never calls the embedder without a crop.
+- The matcher clamps float64 cosine similarity to `[-1.0, 1.0]` with `np.clip` and never rescales. It raises `ValueError` when any gallery template's `embedding.model_version` differs from the query's, when dimensions differ, or when `gallery.purpose` is not `reid`.
+- `Gallery` has a read-only `purpose` attribute (`reid` or `hostel`). The hostel gallery is docs-only in Phase 3; the 1:N matcher accepts only a `reid` gallery.
+- The matcher contract has executable checks in `tests/contract_helpers.py` (`assert_matcher_contract`). A small test-only reference matcher lives in `tests/reference_matcher.py`. The Step 4 stub matcher must pass the same helper.
 
 ## Module wiring (Phase 3)
 
 | Stage | Contract | Planned Phase 3 implementation | Wiring notes |
 |---|---|---|---|
 | 1. Ingestion | `SourceAdapter` in `src/idem/ingestion/interfaces.py` | file/folder adapter | `source_id`, `source_type="file"`, optional `source_clock_offset_s`, source `timestamp`, separate `ingested_at` (D-07) |
-| 2. Detection & quality | `Detector`, `QualityGate` in `src/idem/detection_quality/interfaces.py` | SHA-256 stub, no image decoding | quality state feeds the decision policy; stub provenance is `is_stub=true`, `model_version="stub-0.0.0"` (D-08) |
+| 2. Detection & quality | `Detector`, `QualityGate` in `src/idem/detection_quality/interfaces.py` | SHA-256 stub, no image decoding | quality state feeds the decision policy; stub provenance is `is_stub=true`, `model_version="stub-0.0.0"` (D-08); the pipeline never calls the embedder without a crop; `found=false` gives quality state `insufficient` |
 | 3. Embedding | `Embedder` in `src/idem/embedding/interfaces.py` | deterministic seeded unit-vector stub | returns versioned embedding + `model_version`; stub versions start with `stub-` (D-08) |
 | 4. Gallery | `Gallery` in `src/idem/gallery/interfaces.py` | in-memory stub only | one template per identity; separate per path; no persistence in Phase 3 |
-| 5. Matching | `Matcher` in `src/idem/matching/interfaces.py` | cosine-similarity stub | ranked candidates only: float64 similarity, exactly one score per identity (templates aggregated upstream), similarity only, never a decision (D-14) |
+| 5. Matching | `Matcher` in `src/idem/matching/interfaces.py` | cosine-similarity stub (must pass `tests/contract_helpers.py`) | ranked candidates only: float64 cosine similarity clamped to `[-1, 1]` with `np.clip` (never rescaled), exactly one score per identity (templates aggregated upstream), model_version and dimensions must match, `gallery.purpose` must be `reid`, similarity only, never a decision (D-14, A-21) |
 | 6. Decision | `decide()` in `src/idem/common/decision.py` | implemented (Step 2) | runner/pipeline passes `observation_id` and `model_version` from the `ObservationRecord` into `decide()` (A-19) |
-| 7. Output & audit | `AuditSink` in `src/idem/dashboard_audit/interfaces.py` | JSONL file sink | one JSON line per `DecisionResult`; no raw frames, crops or embeddings |
+| 7. Output & audit | `AuditSink` in `src/idem/dashboard_audit/interfaces.py` | JSONL file sink | `write` takes an `AuditEvent` and raises `TypeError` otherwise; one JSON line per event; no raw frames, crops, embeddings or `frame_ref`; `not_evidence` is true whenever `is_stub` is true (D-15) |
 
 ## Source-node contract (BP §04, §02)
 

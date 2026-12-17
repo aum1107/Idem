@@ -9,15 +9,16 @@ import hashlib
 import math
 from collections.abc import Iterable, Iterator
 from datetime import UTC, datetime, timedelta
-from typing import Any
+from typing import Any, Literal
 
 import numpy as np
 import pytest
+from contract_helpers import assert_matcher_contract, make_gallery
 
 from idem.common.config import load_policy_config
 from idem.common.decision import DecisionResult, decide
 from idem.common.observation import FaceBBox, Quality
-from idem.dashboard_audit.interfaces import AuditSink
+from idem.dashboard_audit.interfaces import AuditEvent, AuditSink
 from idem.detection_quality.interfaces import (
     Detection,
     Detector,
@@ -48,6 +49,7 @@ class FakeDetector:
         if not item.payload:
             raise ValueError("payload must not be empty")
         return Detection(
+            observation_id=item.observation_id,
             found=True,
             bbox=FaceBBox(x=0.0, y=0.0, width=10.0, height=10.0),
             crop_ref=item.frame_ref,
@@ -63,7 +65,17 @@ class FakeQualityGate:
     def assess(self, item: SourceItem, detection: Detection) -> QualityAssessment:
         if not isinstance(item, SourceItem) or not isinstance(detection, Detection):
             raise TypeError("expected SourceItem and Detection")
+        if detection.observation_id != item.observation_id:
+            raise ValueError("detection.observation_id must match item.observation_id")
+        if not detection.found:
+            return QualityAssessment(
+                observation_id=item.observation_id,
+                quality=Quality(state="insufficient", score=0.0),
+                evidence_conflict=False,
+                quality_gate_version=self.version,
+            )
         return QualityAssessment(
+            observation_id=item.observation_id,
             quality=Quality(state="usable", score=0.9),
             evidence_conflict=False,
             quality_gate_version=self.version,
@@ -86,8 +98,13 @@ class FakeEmbedder:
 
 
 class FakeGallery:
-    def __init__(self) -> None:
+    def __init__(self, purpose: Literal["reid", "hostel"] = "reid") -> None:
+        self._purpose: Literal["reid", "hostel"] = purpose
         self._templates: dict[str, Template] = {}
+
+    @property
+    def purpose(self) -> Literal["reid", "hostel"]:
+        return self._purpose
 
     def enroll(self, template: Template) -> None:
         if not isinstance(template, Template):
@@ -114,8 +131,12 @@ class FakeMatcher:
     def match(self, query: Embedding, gallery: Gallery) -> list[Candidate]:
         if not isinstance(query, Embedding):
             raise TypeError("query must be an Embedding")
+        if gallery.purpose != "reid":
+            raise ValueError('1:N matching requires gallery.purpose == "reid"')
         candidates: list[Candidate] = []
         for template in gallery.list_templates():
+            if template.embedding.model_version != query.model_version:
+                raise ValueError("model_version mismatch")
             vector = template.embedding.vector
             if vector.shape != query.vector.shape:
                 raise ValueError("dimension mismatch")
@@ -123,7 +144,7 @@ class FakeMatcher:
             if denominator == 0.0:
                 raise ValueError("zero-norm vector")
             similarity = float(np.dot(query.vector, vector) / denominator)
-            similarity = max(-1.0, min(1.0, similarity))
+            similarity = float(np.clip(similarity, -1.0, 1.0))
             candidates.append((template.identity_id, similarity))
         candidates.sort(key=lambda candidate: (-candidate[1], candidate[0]))
         return candidates
@@ -131,12 +152,12 @@ class FakeMatcher:
 
 class FakeAuditSink:
     def __init__(self) -> None:
-        self.records: list[DecisionResult] = []
+        self.records: list[AuditEvent] = []
 
-    def write(self, result: DecisionResult) -> None:
-        if not isinstance(result, DecisionResult):
-            raise TypeError("result must be a DecisionResult")
-        self.records.append(result)
+    def write(self, event: AuditEvent) -> None:
+        if not isinstance(event, AuditEvent):
+            raise TypeError("event must be an AuditEvent")
+        self.records.append(event)
 
 
 def make_item(payload: bytes = b"synthetic-frame-bytes", observation_id: str = "obs-0001"):
@@ -165,6 +186,39 @@ def make_config():
             "dataset_hash": "synthetic-hash-0001",
         }
     )
+
+
+def make_audit_event(result: DecisionResult, **overrides: Any) -> AuditEvent:
+    timestamp = datetime(2026, 12, 17, 10, 0, tzinfo=UTC)
+    values: dict[str, Any] = {
+        "observation_id": result.observation_id,
+        "source_id": "file-source-01",
+        "source_type": "file",
+        "timestamp": timestamp,
+        "ingested_at": timestamp + timedelta(seconds=1),
+        "quality_state": result.quality_state,
+        "quality_score": 0.9,
+        "detector_version": "stub-0.0.0",
+        "quality_gate_version": "stub-0.0.0",
+        "embedder_version": "stub-0.0.0",
+        "is_stub": True,
+        "not_evidence": True,
+        "primary_outcome": result.primary_outcome,
+        "reason_code": result.reason_code,
+        "candidate_identity_id": result.candidate_identity_id,
+        "top_score": result.top_score,
+        "second_score": result.second_score,
+        "margin_observed": result.margin_observed,
+        "threshold_used": result.threshold_used,
+        "margin_used": result.margin_used,
+        "calibration_id": result.calibration_id,
+        "model_version": result.model_version,
+        "anomaly_event_ids": result.anomaly_event_ids,
+        "review_required": result.review_required,
+        "quality_warning": result.quality_warning,
+    }
+    values.update(overrides)
+    return AuditEvent(**values)
 
 
 PROTOCOLS = [SourceAdapter, Detector, QualityGate, Embedder, Gallery, Matcher, AuditSink]
@@ -206,6 +260,7 @@ def test_detector_and_quality_gate_produce_metadata_not_decisions() -> None:
     assert isinstance(detection, Detection)
     assert not isinstance(detection, DecisionResult)
     assert detection.found is True
+    assert detection.observation_id == item.observation_id
     assert detection.crop == item.payload
     assert detection.detector_version == "stub-0.0.0"
     assert detection.bbox is not None
@@ -213,6 +268,7 @@ def test_detector_and_quality_gate_produce_metadata_not_decisions() -> None:
     assessment = FakeQualityGate().assess(item, detection)
     assert isinstance(assessment, QualityAssessment)
     assert not isinstance(assessment, DecisionResult)
+    assert assessment.observation_id == item.observation_id
     assert assessment.quality.state in ("usable", "low_quality", "insufficient")
     assert 0.0 <= assessment.quality.score <= 1.0
     assert assessment.quality_gate_version == "stub-0.0.0"
@@ -221,6 +277,23 @@ def test_detector_and_quality_gate_produce_metadata_not_decisions() -> None:
         FakeDetector().detect("not-an-item")  # type: ignore[arg-type]
     with pytest.raises(ValueError):
         FakeDetector().detect(make_item(payload=b""))
+
+    # Mismatched observation_id is an input error for the gate contract.
+    other_item = make_item(observation_id="obs-9999")
+    with pytest.raises(ValueError):
+        FakeQualityGate().assess(other_item, detection)
+
+    # No face found must map to quality state "insufficient".
+    no_face = Detection(
+        observation_id=item.observation_id,
+        found=False,
+        bbox=None,
+        crop_ref=None,
+        crop=None,
+        detector_version="stub-0.0.0",
+    )
+    no_face_assessment = FakeQualityGate().assess(item, no_face)
+    assert no_face_assessment.quality.state == "insufficient"
 
 
 def test_embedder_returns_versioned_float64_embedding_and_is_deterministic() -> None:
@@ -261,8 +334,13 @@ def test_embedding_validation_rejects_invalid_vectors(vector: np.ndarray, versio
 
 def test_gallery_is_in_memory_one_template_per_identity() -> None:
     gallery = FakeGallery()
+    assert gallery.purpose == "reid"
     assert len(gallery) == 0
     assert gallery.list_templates() == ()
+
+    with pytest.raises(AttributeError):
+        gallery.purpose = "hostel"  # type: ignore[misc]
+    assert FakeGallery(purpose="hostel").purpose == "hostel"
 
     template_b = Template(identity_id="anon-id-b", embedding=make_embedding(b"id-b"))
     template_a = Template(identity_id="anon-id-a", embedding=make_embedding(b"id-a"))
@@ -329,6 +407,10 @@ def test_matcher_returns_one_float64_similarity_per_identity_ranked() -> None:
         )
 
 
+def test_fake_matcher_passes_executable_contract() -> None:
+    assert_matcher_contract(FakeMatcher(), make_gallery)
+
+
 def _gallery_with(template: Template) -> FakeGallery:
     gallery = FakeGallery()
     gallery.enroll(template)
@@ -354,7 +436,7 @@ def test_matcher_output_is_accepted_by_decide() -> None:
     assert result.model_version == "stub-0.0.0"
 
 
-def test_audit_sink_writes_once_per_result_without_mutation() -> None:
+def test_audit_sink_writes_once_per_event_without_mutation() -> None:
     sink = FakeAuditSink()
     config = make_config()
     first = decide(
@@ -373,10 +455,14 @@ def test_audit_sink_writes_once_per_result_without_mutation() -> None:
         observation_id="obs-0002",
         model_version="stub-0.0.0",
     )
+    first_event = make_audit_event(first)
+    second_event = make_audit_event(second)
     before = (first.primary_outcome, first.reason_code, first.candidate_identity_id)
-    sink.write(first)
-    sink.write(second)
-    assert sink.records == [first, second]
+    sink.write(first_event)
+    sink.write(second_event)
+    assert sink.records == [first_event, second_event]
     assert (first.primary_outcome, first.reason_code, first.candidate_identity_id) == before
     with pytest.raises(TypeError):
-        sink.write("not-a-result")  # type: ignore[arg-type]
+        sink.write("not-an-event")  # type: ignore[arg-type]
+    with pytest.raises(TypeError):
+        sink.write(first)  # type: ignore[arg-type]

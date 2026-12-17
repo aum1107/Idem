@@ -13,31 +13,58 @@ from idem.ingestion.interfaces import SourceItem
 class Detection:
     """Face detection result for one source item.
 
-    When ``found`` is False, ``bbox``, ``crop_ref`` and ``crop`` must be None.
-    ``detector_version`` must be non-empty; stub implementations use a
-    ``stub-`` prefix (D-08).
+    ``observation_id`` must match the item and be non-empty. When ``found`` is
+    False, ``bbox``, ``crop_ref`` and ``crop`` must all be None. When ``found``
+    is True, ``bbox`` and a non-empty ``crop`` are required. ``detector_version``
+    must be non-empty; stub implementations use a ``stub-`` prefix (D-08).
     """
 
+    observation_id: str
     found: bool
     bbox: FaceBBox | None
     crop_ref: str | None
     crop: bytes | None
     detector_version: str
 
+    def __post_init__(self) -> None:
+        if not isinstance(self.observation_id, str) or not self.observation_id.strip():
+            raise ValueError("observation_id must be a non-empty string")
+        if not isinstance(self.detector_version, str) or not self.detector_version.strip():
+            raise ValueError("detector_version must be a non-empty string")
+        if not isinstance(self.found, bool):
+            raise ValueError("found must be a bool")
+        if self.found:
+            if not isinstance(self.bbox, FaceBBox):
+                raise ValueError("found=True requires a FaceBBox")
+            if not isinstance(self.crop, bytes) or not self.crop:
+                raise ValueError("found=True requires non-empty crop bytes")
+        elif self.bbox is not None or self.crop_ref is not None or self.crop is not None:
+            raise ValueError("found=False requires bbox, crop_ref and crop to be None")
+
 
 @dataclass(frozen=True)
 class QualityAssessment:
     """Quality gate output for one detection.
 
+    ``observation_id`` must match the detection and be non-empty.
     ``quality.state`` is one of ``usable``, ``low_quality`` or
-    ``insufficient``. ``evidence_conflict`` covers conflicts inside this
-    observation's own evidence only (doc 07 R-5). Stub implementations use a
-    ``stub-`` version prefix (D-08).
+    ``insufficient``. When ``detection.found`` is False the gate must return
+    state ``insufficient``. ``evidence_conflict`` covers conflicts inside this
+    observation's own evidence only (doc 07 R-5). ``quality_gate_version`` is
+    required and must be non-empty; stub implementations use a ``stub-``
+    version prefix (D-08).
     """
 
+    observation_id: str
     quality: Quality
+    quality_gate_version: str
     evidence_conflict: bool = False
-    quality_gate_version: str = ""
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.observation_id, str) or not self.observation_id.strip():
+            raise ValueError("observation_id must be a non-empty string")
+        if not isinstance(self.quality_gate_version, str) or not self.quality_gate_version.strip():
+            raise ValueError("quality_gate_version must be a non-empty string")
 
 
 @runtime_checkable
@@ -76,14 +103,17 @@ class QualityGate(Protocol):
         The ``SourceItem`` and the ``Detection`` produced for that same item.
 
     Outputs:
-        One ``QualityAssessment`` with ``quality.state`` in ``usable`` /
-        ``low_quality`` / ``insufficient``, a finite score in [0, 1], an
-        optional evidence-conflict flag for this observation only, and a
-        non-empty gate version.
+        One ``QualityAssessment`` with the same ``observation_id`` as the item,
+        ``quality.state`` in ``usable`` / ``low_quality`` / ``insufficient``,
+        a finite score in [0, 1], an optional evidence-conflict flag for this
+        observation only, and a non-empty gate version. When
+        ``detection.found`` is False the gate must return state
+        ``insufficient``.
 
     Errors:
-        ``TypeError`` for wrong input types; ``ValueError`` for mismatched or
-        empty inputs or a non-finite quality score.
+        ``TypeError`` for wrong input types; ``ValueError`` when
+        ``detection.observation_id`` differs from ``item.observation_id``, for
+        other mismatched or empty inputs, or for a non-finite quality score.
 
     Must not do:
         Must not embed, match, apply threshold or margin, or decide an outcome.

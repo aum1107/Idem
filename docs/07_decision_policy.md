@@ -20,7 +20,7 @@ The blueprint's decision model lists match, no-match, uncertain, anomaly. We mod
 | Input | Source | Notes |
 |---|---|---|
 | `quality.state` | Observation | `insufficient` stops matching; `low_quality` may still match if policy allows, but is flagged |
-| Ranked candidates `[(identity_id, similarity)]` | Matcher | Similarity only; **not a probability**. Every score must be finite and in `[-1, 1]`. The matcher must return **one score per identity** (aggregate templates upstream); duplicate `identity_id` values raise `ValueError` in `decide()` |
+| Ranked candidates `[(identity_id, similarity)]` | Matcher | Similarity only; **not a probability**. After computing cosine similarity in float64, the matcher clamps to `[-1.0, 1.0]` (for example `np.clip`); it never rescales. Every score must be finite and in `[-1, 1]`. The matcher must return **one score per identity** (aggregate templates upstream); duplicate `identity_id` values raise `ValueError` in `decide()`. The matcher raises `ValueError` if any gallery template's `embedding.model_version` differs from the query's, if dimensions differ, or if `gallery.purpose` is not `reid` (D-14). The hostel gallery is docs-only in Phase 3 |
 | `threshold` | Calibration config | Calibrated on representative validation data. No default value is claimed |
 | `margin` | Calibration config | Minimum gap between best and second-best candidate |
 | `min_candidates` / gallery size | Config | Edge case: gallery has 0 or 1 candidate |
@@ -59,6 +59,8 @@ The evidence-conflict rule (R-5) is evaluated **before** the match rule (R-7). I
 | `quality_warning` | true when R-8 keeps a low-quality `match` |
 | `anomaly_event_ids` | Filled by anomaly layer, not decision policy |
 | `review_required` | true for `uncertain`, anomalies, and configured low-quality matches |
+
+**Audit record (D-15):** `AuditSink.write` takes a frozen `AuditEvent`, not a bare `DecisionResult`; it raises `TypeError` for any other object. `AuditEvent` carries `observation_id`, `source_id`, `source_type`, `timestamp`, `ingested_at`, quality state and score, per-component versions (`detector_version`, `quality_gate_version`, `embedder_version`), `is_stub`, the `DecisionResult` fields above, and `not_evidence`. `not_evidence` must be true whenever `is_stub` is true. It must not contain raw frames, face crops, embedding vectors or `frame_ref`.
 
 ## 5. Margin logic and boundary comparisons
 

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import math
+import numbers
 from collections.abc import Iterator
 from dataclasses import dataclass
 from datetime import datetime
@@ -29,6 +31,27 @@ class SourceItem:
     payload: bytes
     source_clock_offset_s: float = 0.0
 
+    def __post_init__(self) -> None:
+        if not isinstance(self.source_id, str) or not self.source_id.strip():
+            raise ValueError("source_id must be a non-empty string")
+        if not isinstance(self.observation_id, str) or not self.observation_id.strip():
+            raise ValueError("observation_id must be a non-empty string")
+        for name in ("timestamp", "ingested_at"):
+            value = getattr(self, name)
+            if not isinstance(value, datetime) or value.tzinfo is None or value.utcoffset() is None:
+                raise ValueError(f"{name} must be a timezone-aware datetime")
+        offset = self.source_clock_offset_s
+        if isinstance(offset, bool) or not isinstance(offset, numbers.Real):
+            raise ValueError("source_clock_offset_s must be a finite real number")
+        try:
+            offset_value = float(offset)
+        except OverflowError:
+            raise ValueError("source_clock_offset_s must be a finite real number") from None
+        if not math.isfinite(offset_value):
+            raise ValueError("source_clock_offset_s must be a finite real number")
+        if not isinstance(self.payload, bytes) or not self.payload:
+            raise ValueError("payload must be non-empty bytes")
+
 
 @runtime_checkable
 class SourceAdapter(Protocol):
@@ -42,8 +65,9 @@ class SourceAdapter(Protocol):
         An iterator of ``SourceItem`` values in source order. Each item has a
         non-empty ``source_id`` and ``observation_id``, ``source_type``,
         timezone-aware ``timestamp`` and ``ingested_at``, an optional
-        ``frame_ref``, raw ``payload`` bytes, and ``source_clock_offset_s``
-        (default 0.0).
+        ``frame_ref``, non-empty raw ``payload`` bytes, and a finite
+        ``source_clock_offset_s`` (default 0.0). ``SourceItem`` enforces these
+        rules itself.
 
     Errors:
         ``FileNotFoundError`` / ``OSError`` when a configured path cannot be
