@@ -34,7 +34,7 @@ LINK_PATTERN = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
 BACKTICK_PATTERN = re.compile(r"`([^`]+)`")
 PATH_EXTENSIONS = (".md", ".json", ".yaml", ".yml", ".toml", ".txt", ".py", ".pdf", ".cfg", ".ini")
 # Report output names that appear as examples, not repo files.
-EXAMPLE_FILENAMES = {"metrics.json", "run.json"}
+EXAMPLE_FILENAMES = {"metrics.json", "run.json", "report.json", "report.md"}
 
 
 def markdown_files() -> list[Path]:

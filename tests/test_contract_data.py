@@ -163,6 +163,35 @@ def test_source_item_rejects_invalid_values(overrides: dict[str, Any]) -> None:
         make_item(**overrides)
 
 
+@pytest.mark.parametrize("field", ["source_id", "observation_id"])
+@pytest.mark.parametrize(
+    "bad",
+    ["bad id", "bad/id", "bad\\id", "bad\nid", "bad\r\nid", "föö", "x" * 129, "x" * 128 + "\n"],
+    ids=[
+        "space",
+        "slash",
+        "backslash",
+        "newline",
+        "crlf",
+        "unicode",
+        "too-long",
+        "trailing-newline-at-max-length",
+    ],
+)
+def test_source_item_enforces_schema_identifier_pattern_and_length(field: str, bad: str) -> None:
+    with pytest.raises(ValueError):
+        make_item(**{field: bad})
+
+
+@pytest.mark.parametrize("value", ["A-z_0.9:", "a" * 128, "source.with-colon_and.dot:01"])
+def test_source_item_accepts_schema_identifier_characters_and_max_length(value: str) -> None:
+    item = make_item(source_id=value, observation_id=value)
+    assert item.source_id == value
+    assert item.observation_id == value
+    assert len(item.source_id) <= 128
+    assert len(item.observation_id) <= 128
+
+
 # --- G5: Detection ---
 
 

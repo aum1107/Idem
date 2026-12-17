@@ -86,3 +86,24 @@ Do not write any of these in docs, slides or reports until a reproducible run on
 - [ ] Metrics + confidence intervals
 - [ ] Slice results and sample sizes
 - [ ] Claims section checked against §6
+
+## 8. Evaluation harness (Phase 3 Step 5)
+
+This section defines the skeleton only; it contains no results. The harness lives in `src/idem/evaluation/harness.py` (package `idem.evaluation`; A-29).
+
+**Inputs.** Labeled score pairs `(score, label)` with `label` exactly `genuine` or `impostor`; every score finite and in `[-1, 1]`; at least one pair; an explicit non-empty list of thresholds, each finite and in `[-1, 1]`. Invalid input raises `ValueError`. The harness never chooses or recommends a threshold.
+
+**Metric definitions per threshold.** Comparisons use the same rule as the decision policy (D-11): a score is accepted iff `score >= threshold - EPS`, where `EPS = 1e-9` is imported from `idem.common.decision`. Then:
+
+- **FMR (M-01)** = impostor pairs accepted ÷ impostor pairs.
+- **FNMR (M-02)** = genuine pairs rejected ÷ genuine pairs.
+
+Each rate is reported together with its numerator and denominator. A zero denominator gives `null` for the rate (never `0.0`).
+
+**Data origin and banner.** `data_origin` is a required argument and is one of `synthetic`, `stub`, `consented_test` or `target_domain`. A report with origin `synthetic` or `stub` carries the banner `NOT EVIDENCE: stub or synthetic inputs` in both JSON and Markdown. A report with origin `consented_test` or `target_domain` requires a `dataset_register_id` (a DS-nn id that exists in `docs/04_dataset_register.md`); otherwise the harness raises `ValueError`.
+
+**Report text.** Report text must not say "accurate", "works" or "real-time", and must not give any recommendation.
+
+**Reproducibility.** The harness uses no randomness and no seed. The input hash is the SHA-256 of the canonical, sorted list of `(repr(score), label)` pairs; shuffling the input pairs gives a byte-identical report. Reports are written to a caller-supplied directory as `report.json` (sorted keys) and `report.md`, both UTF-8 with LF line endings. `generated_at` is present only when the caller injects a clock; by default it is omitted.
+
+**Report content.** `data_origin`, `banner` (if any), input hash, pair counts per label, thresholds, per-threshold results, `EPS`, package versions (python, numpy, idem), and config identifiers if supplied.

@@ -32,7 +32,7 @@ class JsonlAuditSink:
         record["timestamp"] = event.timestamp.isoformat()
         record["ingested_at"] = event.ingested_at.isoformat()
         line = json.dumps(record, sort_keys=True, allow_nan=False)
-        with self._path.open("a", encoding="utf-8") as handle:
+        with self._path.open("a", encoding="utf-8", newline="\n") as handle:
             handle.write(line + "\n")
 
 

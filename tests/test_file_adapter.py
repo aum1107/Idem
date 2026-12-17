@@ -9,6 +9,7 @@ from pathlib import Path
 
 import pytest
 
+from idem.common.observation import ObservationRecord
 from idem.ingestion.file_adapter import FileAdapter
 from idem.ingestion.interfaces import SourceAdapter
 
@@ -146,3 +147,165 @@ def test_file_adapter_rejects_invalid_configuration(tmp_path: Path, kwargs: dict
     values.update(kwargs)
     with pytest.raises(ValueError):
         FileAdapter(tmp_path, **values)
+
+
+def test_file_adapter_skips_hidden_system_empty_and_records_reasons(tmp_path: Path) -> None:
+    contents = {"b.txt": b"synthetic-b", "a.bin": b"synthetic-a"}
+    for name, payload in contents.items():
+        (tmp_path / name).write_bytes(payload)
+    (tmp_path / ".hidden.bin").write_bytes(b"synthetic-hidden")
+    # Mixed case proves the match is case-insensitive without relying on a
+    # case-sensitive filesystem (Windows cannot hold both casings at once).
+    for name in ("Thumbs.db", "DESKTOP.INI"):
+        (tmp_path / name).write_bytes(b"synthetic-system")
+    (tmp_path / "empty.bin").write_bytes(b"")
+    (tmp_path / "subdir").mkdir()
+    (tmp_path / "subdir" / "nested.bin").write_bytes(b"synthetic-nested")
+
+    adapter = FileAdapter(tmp_path, source_id="file-source-06", base_time=BASE_TIME, interval_s=1)
+    assert adapter.skipped == ()
+    items = list(adapter.iter_items())
+    assert [item.frame_ref for item in items] == ["a.bin", "b.txt"]
+    assert [item.payload for item in items] == [contents["a.bin"], contents["b.txt"]]
+    expected = sorted(
+        [
+            (".hidden.bin", "hidden"),
+            ("DESKTOP.INI", "system_file"),
+            ("Thumbs.db", "system_file"),
+            ("empty.bin", "empty"),
+        ]
+    )
+    assert adapter.skipped == tuple(expected)
+    assert all(isinstance(entry, tuple) and len(entry) == 2 for entry in adapter.skipped)
+    with pytest.raises(AttributeError):
+        adapter.skipped = ()  # type: ignore[misc]
+
+
+class _FakeSymlinkEntry:
+    def __init__(self, name: str) -> None:
+        self.name = name
+
+    def is_symlink(self) -> bool:
+        return True
+
+    def is_dir(self) -> bool:
+        return False
+
+    def is_file(self) -> bool:
+        return True
+
+    def stat(self) -> object:
+        raise AssertionError("symlink entry must not be stat-ed")
+
+    def read_bytes(self) -> bytes:
+        raise AssertionError("symlink entry must not be read")
+
+
+def test_file_adapter_skips_entries_reported_as_symlink(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    entry = _FakeSymlinkEntry("link.bin")
+    monkeypatch.setattr(Path, "iterdir", lambda self: iter([entry]))
+    adapter = FileAdapter(tmp_path, source_id="file-source-07", base_time=BASE_TIME, interval_s=1)
+    assert list(adapter.iter_items()) == []
+    assert adapter.skipped == (("link.bin", "symlink"),)
+
+
+def test_file_adapter_skips_real_symlink(tmp_path: Path) -> None:
+    target = tmp_path / "target.bin"
+    target.write_bytes(b"synthetic-target")
+    link = tmp_path / "link.bin"
+    try:
+        os.symlink(target, link)
+    except (OSError, NotImplementedError):
+        pytest.skip("symlink creation is not permitted on this platform")
+    adapter = FileAdapter(tmp_path, source_id="file-source-08", base_time=BASE_TIME, interval_s=1)
+    items = list(adapter.iter_items())
+    assert [item.frame_ref for item in items] == ["target.bin"]
+    assert adapter.skipped == (("link.bin", "symlink"),)
+
+
+def test_file_adapter_sorts_by_plain_filename_regardless_of_creation_and_mtime(
+    tmp_path: Path,
+) -> None:
+    expected = sorted(["frame2.bin", "a.bin", "frame10.bin", "B.bin"])
+    assert expected == ["B.bin", "a.bin", "frame10.bin", "frame2.bin"]
+    # Reverse-alphabetical creation order.
+    for name in ["frame2.bin", "frame10.bin", "a.bin", "B.bin"]:
+        (tmp_path / name).write_bytes(b"synthetic-" + name.encode())
+    # File mtimes opposite to name order: first sorted name gets the newest mtime.
+    base_epoch = datetime(2031, 1, 1, tzinfo=UTC).timestamp()
+    for rank, name in enumerate(expected):
+        stamp = base_epoch + (len(expected) - rank) * 1000
+        os.utime(tmp_path / name, (stamp, stamp))
+
+    adapter = FileAdapter(tmp_path, source_id="file-source-09", base_time=BASE_TIME, interval_s=1)
+    items = list(adapter.iter_items())
+    assert [item.frame_ref for item in items] == expected
+    assert [item.payload for item in items] == [b"synthetic-" + name.encode() for name in expected]
+    refs = [item.frame_ref for item in items]
+    assert refs.index("frame10.bin") < refs.index("frame2.bin")
+    assert adapter.skipped == ()
+
+
+@pytest.mark.parametrize(
+    "bad_source_id",
+    ["bad id", "bad/id", "bad\\id", "bad\nid", "föö", "a" * 129, "a" * 122],
+    ids=[
+        "space",
+        "slash",
+        "backslash",
+        "newline",
+        "unicode",
+        "schema-too-long",
+        "no-room-for-suffix",
+    ],
+)
+def test_file_adapter_rejects_schema_invalid_or_too_long_source_id(
+    tmp_path: Path, bad_source_id: str
+) -> None:
+    with pytest.raises(ValueError):
+        FileAdapter(tmp_path, source_id=bad_source_id, base_time=BASE_TIME, interval_s=1)
+
+
+def test_file_adapter_accepts_121_char_source_id_and_128_char_observation_id(
+    tmp_path: Path,
+) -> None:
+    (tmp_path / "a.bin").write_bytes(b"synthetic-a")
+    source_id = "s" * 121
+    adapter = FileAdapter(tmp_path, source_id=source_id, base_time=BASE_TIME, interval_s=1)
+    items = list(adapter.iter_items())
+    assert len(items) == 1
+    assert items[0].observation_id == source_id + ":000000"
+    assert len(items[0].observation_id) == 128
+
+
+def test_every_file_adapter_item_builds_a_valid_observation_record(tmp_path: Path) -> None:
+    (tmp_path / "frame01.bin").write_bytes(b"synthetic-one")
+    (tmp_path / "frame02.bin").write_bytes(b"synthetic-two")
+    adapter = FileAdapter(tmp_path, source_id="file-source-10", base_time=BASE_TIME, interval_s=1.0)
+    items = list(adapter.iter_items())
+    assert len(items) == 2
+    for item in items:
+        record = ObservationRecord.model_validate(
+            {
+                "schema_version": "0.1.1",
+                "observation_id": item.observation_id,
+                "source_id": item.source_id,
+                "source_type": item.source_type,
+                "timestamp": item.timestamp,
+                "source_clock_offset_s": item.source_clock_offset_s,
+                "ingested_at": item.ingested_at,
+                "frame_ref": item.frame_ref,
+                "quality": {"state": "usable", "score": 0.5},
+                "model_version": "stub-0.0.0",
+                "provenance": {
+                    "adapter": "file",
+                    "is_stub": True,
+                    "data_origin": "development",
+                },
+            }
+        )
+        assert record.observation_id == item.observation_id
+        assert record.source_id == item.source_id
+        assert record.source_type == item.source_type

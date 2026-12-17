@@ -148,3 +148,17 @@ def test_jsonl_sink_appends_without_mutating_event(tmp_path: Path) -> None:
     after = {field.name: getattr(event, field.name) for field in fields(AuditEvent)}
     assert before == after
     assert len(path.read_text(encoding="utf-8").splitlines()) == 2
+
+
+def test_jsonl_sink_writes_utf8_lf_only(tmp_path: Path) -> None:
+    path = tmp_path / "audit.jsonl"
+    sink = JsonlAuditSink(path)
+    sink.write(make_event("obs-0001"))
+    sink.write(make_event("obs-0002"))
+    raw = path.read_bytes()
+    assert b"\r" not in raw
+    assert raw.count(b"\n") == 2
+    assert raw.endswith(b"\n")
+    lines = raw.decode("utf-8").splitlines()
+    assert len(lines) == 2
+    assert [json.loads(line)["observation_id"] for line in lines] == ["obs-0001", "obs-0002"]

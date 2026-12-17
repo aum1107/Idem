@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import math
 
 import numpy as np
@@ -9,6 +10,17 @@ import pytest
 
 from idem.embedding.interfaces import Embedder, Embedding
 from idem.embedding.stub import StubEmbedder
+
+GOLDEN_PAYLOAD = b"synthetic golden payload 0001"
+GOLDEN_HEAD = [
+    -0.020603127968656407,
+    0.01349816766229625,
+    0.016266028802336855,
+    -0.053349752209872134,
+    -0.001800743772946282,
+]
+GOLDEN_VECTOR_SHA256 = "4cf90841b6cc3613392a74676fe32fa56b005e0c8bf0a5ec8634258cd904e60e"
+GOLDEN_MESSAGE = "numpy random stream changed; stub vectors are no longer reproducible"
 
 
 def test_stub_embedder_is_deterministic_float64_unit_vector_and_versioned() -> None:
@@ -45,3 +57,22 @@ def test_stub_embedder_custom_dimension_is_validated() -> None:
     for bad in (0, -1, True, 1.5):
         with pytest.raises(ValueError):
             StubEmbedder(dimension=bad)  # type: ignore[arg-type]
+
+
+def test_stub_embedder_same_length_payloads_differ_and_pairwise_cosine_below_half() -> None:
+    embedder = StubEmbedder()
+    payloads = [f"synthetic-payload-{index:03d}".encode() for index in range(50)]
+    assert len({len(payload) for payload in payloads}) == 1
+    vectors = [embedder.embed(payload).vector for payload in payloads]
+    assert not np.array_equal(vectors[0], vectors[1])
+    for i in range(len(vectors)):
+        for j in range(i + 1, len(vectors)):
+            cosine = float(np.dot(vectors[i], vectors[j]))
+            assert cosine < 0.5, (i, j, cosine)
+
+
+def test_stub_embedder_golden_vector_is_pinned() -> None:
+    vector = StubEmbedder().embed(GOLDEN_PAYLOAD).vector
+    assert vector[:5].tolist() == GOLDEN_HEAD, GOLDEN_MESSAGE
+    digest = hashlib.sha256(vector.tobytes()).hexdigest()
+    assert digest == GOLDEN_VECTOR_SHA256, GOLDEN_MESSAGE
